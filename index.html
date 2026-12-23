@@ -6,13 +6,13 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <meta name="app-version" content="2.7.2" />
+  <meta name="app-version" content="2.8.0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="FirstJob Tax" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#059669" />
-  <title>FirstJob Tax</title>
+  <title>FirstJob Tax — คำนวณภาษี &amp; คู่มือเด็กจบใหม่</title>
   <meta name="description" content="แอปคำนวณและวางแผนภาษีเงินได้บุคคลธรรมดาสำหรับเด็กจบใหม่ เงินเดือนตั้งแต่ 15,000 บาทขึ้นไป ธีมสีเขียวอ่อน-ขาว พร้อมส่งออก PDF และอัปเดตอัตโนมัติบน GitHub Pages" />
 
   <!-- Layer 1: Pure Vector SVG Favicon (Zero external PNG/JPEG needed) -->
@@ -326,8 +326,8 @@
           <button type="button" id="btn-version-check" onclick="AutoUpdater.check(true)" title="กดเพื่อตรวจสอบโค้ดเวอร์ชันล่าสุด"
                   class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-heading font-medium bg-mint-50 hover:bg-mint-100 text-mint-800 border border-mint-200 transition">
             <span id="version-dot" class="w-2 h-2 rounded-full bg-mint-500 shrink-0"></span>
-            <span id="version-label" class="hidden sm:inline">v2.7.2 • อัปเดตอัตโนมัติ</span>
-            <span class="sm:hidden">v2.7.2</span>
+            <span id="version-label" class="hidden sm:inline">v2.8.0 • อัปเดตอัตโนมัติ</span>
+            <span class="sm:hidden">v2.8.0</span>
           </button>
 
           <!-- Small Reset Button -->
@@ -676,7 +676,11 @@
               <h2 class="font-heading font-bold text-lg sm:text-xl text-mint-900 flex items-center gap-2">
                 <span>📋</span> ตารางสรุปตัวเลขทั้งหมดจากการกรอกข้อมูล
               </h2>
-              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">รายการใดที่ไม่ได้กรอกหรือมีค่าเป็น 0 จะแสดงเป็นเครื่องหมายขีด ( - ) เพื่อให้อ่านง่าย</p>
+              <div class="flex flex-wrap items-center gap-2 mt-1">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-heading font-semibold bg-mint-100 text-mint-800 border border-mint-200">
+                  แสดงเฉพาะรายการที่กรอกข้อมูล (ซ่อนช่องว่างอัตโนมัติ)
+                </span>
+              </div>
             </div>
             <div class="flex flex-wrap items-center gap-2 no-print">
               <button type="button" onclick="exportSummaryPDF(this)" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-mint-600 hover:bg-mint-700 active:scale-[0.98] text-white font-heading font-semibold text-xs sm:text-sm shadow-md shadow-mint-600/25 transition disabled:opacity-60 disabled:cursor-wait">
@@ -877,16 +881,6 @@
           <span class="text-xs font-heading font-semibold text-mint-600">เข้าสู่ระบบ D-MyTax →</span>
         </a>
 
-        <a href="https://www.rd.go.th/" target="_blank" rel="noopener noreferrer"
-           class="group bg-white rounded-2xl border border-mint-200 hover:border-mint-400 p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-2">
-          <div>
-            <span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 mb-1.5">เช็กยอด &amp; ส่งเอกสาร</span>
-            <h3 class="font-heading font-bold text-sm text-slate-800 group-hover:text-mint-700">ระบบ D-MyTax</h3>
-            <p class="text-xs text-slate-500 mt-1">ดูข้อมูลลดหย่อนและติดตามเงินคืน</p>
-          </div>
-          <span class="text-xs font-heading font-semibold text-mint-600">เข้าสู่ระบบ D-MyTax →</span>
-        </a>
-
         <a href="https://www.rd.go.th" target="_blank" rel="noopener noreferrer"
            class="group bg-white rounded-2xl border border-mint-200 hover:border-mint-400 p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-2">
           <div>
@@ -1046,7 +1040,7 @@
     // =========================================================
     // 1. CONSTANTS, TAX BRACKETS & STATIC DATA
     // =========================================================
-    const APP_VERSION = '2.7.2';
+    const APP_VERSION = '2.8.0';
     const STORAGE_KEY = 'firstjob_tax_state_v4';
     const RELOAD_GUARD_KEY = 'firstjob_tax_reload_ts';
 
@@ -1392,7 +1386,8 @@
         formType, filingThreshold, mustFile,
         expense, personal, ssoWageCap, ssoMonthlyMax, sso,
         parents, parentHealthIns, pvd, homeLoan,
-        lifeIns, healthIns, thaiEsg, rmf, eReceipt, totalDonation,
+        lifeIns, healthIns, thaiEsg, rmf, eReceipt,
+        donate1xEff, donate2xEff, totalDonation,
         totalExpenseAndDeductions, netIncome,
         ...taxInfo, withholding, taxPayable, taxRefund,
         simExtra: state.simExtra, simSavings
@@ -1600,12 +1595,6 @@
         ? `ต้องยื่น ${res.formType} (${filingWindow})`
         : (res.withholding > 0 ? `แนะนำให้ยื่นขอคืน (${filingWindow})` : 'ยังไม่ถึงเกณฑ์ต้องยื่น');
 
-      const finalLabel = res.taxRefund > 0 ? 'สรุปยอดสุทธิ: ได้รับเงินภาษีคืน' : 'สรุปยอดสุทธิ: ภาษีที่ต้องจ่ายเพิ่ม';
-      const finalNote = res.taxRefund > 0 ? 'ยื่นขอคืนผ่านพร้อมเพย์เลขบัตรประชาชน' : (res.taxPayable > 0 ? `เฉลี่ย ${fmt(res.taxPayable / 12)} บาท/เดือน` : 'ไม่ถึงเกณฑ์เสียภาษี');
-      const finalAmt = res.taxRefund > 0
-        ? `<span class="text-emerald-700 font-heading font-bold text-base">+${fmt(res.taxRefund)}</span>`
-        : (res.taxPayable > 0 ? `<span class="text-rose-600 font-heading font-bold text-base">${fmt(res.taxPayable)}</span>` : `<span class="text-slate-300 font-normal">-</span>`);
-
       const sec = (title) => `<tr class="bg-mint-50/80"><td colspan="3" class="py-2.5 px-5 font-heading font-bold text-xs text-mint-800 uppercase tracking-wide">${title}</td></tr>`;
       const row = (name, detail, valHtml, isTotal = false) => `
         <tr class="${isTotal ? 'bg-mint-50/40 font-semibold' : 'hover:bg-slate-50/70'}">
@@ -1615,44 +1604,82 @@
         </tr>
       `;
 
-      document.getElementById('full-summary-tbody').innerHTML = [
-        sec('หมวดที่ 1: ข้อมูลการทำงานและรายได้'),
-        row('ปีภาษีและช่วงเวลาที่ทำงาน', `ปีภาษี ${state.taxYear} (${periodLabel}) • ${filingStatusText}`, `<span class="text-mint-800 font-semibold">${res.monthsWorked} เดือน</span>`),
-        row('เงินเดือนรวมตามจำนวนเดือน', `${fmt(state.salary)} บาท × ${res.monthsWorked} เดือน`, fmtOrDash(res.totalSalary)),
-        row('ค่าเดินทาง / เบี้ยเลี้ยงเหมาจ่ายรวม', state.allowance > 0 ? `${fmt(state.allowance)} บาท × ${res.monthsWorked} เดือน` : 'ไม่มีรายการ', fmtOrDash(res.totalAllowance)),
-        row('โบนัสทั้งปี', state.bonus > 0 ? 'โบนัสประจำปี' : 'ไม่มีรายการ', fmtOrDash(state.bonus)),
-        row('รายได้เสริม / OT ทั้งปี', state.otherIncome > 0 ? `มาตรา ${state.otherIncomeType}` : 'ไม่มีรายการ', fmtOrDash(state.otherIncome)),
-        row('รวมรายได้ทั้งปี', 'รายได้พึงประเมินรวมทั้งหมด', fmtOrDash(res.grossIncome), true),
+      const rows = [];
 
-        sec('หมวดที่ 2: ค่าใช้จ่ายและลดหย่อนพื้นฐาน'),
-        row('ค่าใช้จ่ายเหมา 50%', 'สูงสุดไม่เกิน 100,000 บาท', fmtOrDash(res.expense)),
-        row('ลดหย่อนส่วนตัว', 'สิทธิพื้นฐานอัตโนมัติทุกคน', fmtOrDash(res.personal)),
-        row('ประกันสังคม (SSO)', state.ssoAuto ? `อัตโนมัติ 5% (${res.monthsWorked} เดือน)` : 'กรอกยอดเอง', fmtOrDash(res.sso)),
-        row('อุปการะบิดา-มารดา', state.parentsCount > 0 ? `${state.parentsCount} คน (คนละ 30,000 บาท)` : 'ไม่มีรายการ', fmtOrDash(res.parents)),
-        row('ประกันสุขภาพพ่อแม่', res.parentHealthIns > 0 ? 'สูงสุด 15,000 บาท' : 'ไม่มีรายการ', fmtOrDash(res.parentHealthIns)),
-        row('กองทุนสำรองเลี้ยงชีพ (PVD)', res.pvd > 0 ? 'ไม่เกิน 15% ของเงินเดือน' : 'ไม่มีรายการ', fmtOrDash(res.pvd)),
-        row('ดอกเบี้ยสินเชื่อที่อยู่อาศัย', res.homeLoan > 0 ? 'สูงสุด 100,000 บาท' : 'ไม่มีรายการ', fmtOrDash(res.homeLoan)),
+      // หมวดที่ 1: รายได้พึงประเมิน (แสดงเฉพาะรายการ > 0)
+      rows.push(sec('หมวดที่ 1: รายได้พึงประเมิน'));
+      rows.push(row('ปีภาษีและช่วงเวลาที่ทำงาน', `ปีภาษี ${state.taxYear} (${periodLabel}) • ${filingStatusText}`, `<span class="text-mint-800 font-semibold">${res.monthsWorked} เดือน</span>`));
+      if (res.totalSalary > 0) rows.push(row('เงินเดือนรวมตามจำนวนเดือน', `${fmt(state.salary)} บาท × ${res.monthsWorked} เดือน`, fmt(res.totalSalary)));
+      if (res.totalAllowance > 0) rows.push(row('ค่าเดินทาง / เบี้ยเลี้ยงเหมาจ่ายรวม', `${fmt(state.allowance)} บาท × ${res.monthsWorked} เดือน`, fmt(res.totalAllowance)));
+      if (state.bonus > 0) rows.push(row('โบนัสทั้งปี', 'โบนัสประจำปี', fmt(state.bonus)));
+      if (state.otherIncome > 0) rows.push(row('รายได้เสริม / OT ทั้งปี', `มาตรา ${state.otherIncomeType}`, fmt(state.otherIncome)));
+      rows.push(row('รวมรายได้ทั้งปี', 'รายได้พึงประเมินรวมทั้งหมด', fmt(res.grossIncome), true));
 
-        sec('หมวดที่ 3: รายการลดหย่อนเพิ่มเติม'),
-        row('ประกันชีวิตทั่วไป', res.lifeIns > 0 ? 'สูงสุด 100,000 บาท' : 'ไม่มีรายการ', fmtOrDash(res.lifeIns)),
-        row('ประกันสุขภาพตัวเอง', res.healthIns > 0 ? 'สูงสุด 25,000 บาท (รวมชีวิต ≤ 100k)' : 'ไม่มีรายการ', fmtOrDash(res.healthIns)),
-        row('กองทุน Thai ESG', res.thaiEsg > 0 ? 'สูงสุด 30% ไม่เกิน 300,000 บาท' : 'ไม่มีรายการ', fmtOrDash(res.thaiEsg)),
-        row('กองทุน RMF', res.rmf > 0 ? 'สูงสุด 30% รวม PVD ≤ 500,000 บาท' : 'ไม่มีรายการ', fmtOrDash(res.rmf)),
-        row('Easy E-Receipt / ช้อปดีมีคืน', res.eReceipt > 0 ? 'ตามใบกำกับภาษี e-Tax' : 'ไม่มีรายการ', fmtOrDash(res.eReceipt)),
-        row('เงินบริจาค (1 เท่า และ 2 เท่า)', res.totalDonation > 0 ? 'หักไม่เกิน 10% หลังลดหย่อนอื่น' : 'ไม่มีรายการ', fmtOrDash(res.totalDonation)),
-        row('รวมค่าใช้จ่ายและลดหย่อนทั้งหมด', 'ยอดหักออกจากรายได้รวม', fmtOrDash(res.totalExpenseAndDeductions), true),
+      // หมวดที่ 2: ค่าใช้จ่ายและลดหย่อนพื้นฐาน (แสดงเฉพาะรายการ > 0)
+      const basicTotal = res.expense + res.personal + res.sso;
+      rows.push(sec('หมวดที่ 2: ค่าใช้จ่ายและลดหย่อนพื้นฐาน'));
+      if (res.expense > 0) rows.push(row('ค่าใช้จ่ายเหมา 50%', 'สูงสุดไม่เกิน 100,000 บาท', fmt(res.expense)));
+      if (res.personal > 0) rows.push(row('ลดหย่อนส่วนตัว', 'สิทธิพื้นฐานอัตโนมัติทุกคน', fmt(res.personal)));
+      if (res.sso > 0) rows.push(row('ประกันสังคม (SSO)', state.ssoAuto ? `อัตโนมัติ 5% (${res.monthsWorked} เดือน)` : 'กรอกยอดเอง', fmt(res.sso)));
+      rows.push(row('รวมค่าใช้จ่ายและลดหย่อนพื้นฐาน', 'ยอดหักพื้นฐานรวมทั้งหมด', fmt(basicTotal), true));
 
-        sec('หมวดที่ 4: สรุปการคำนวณภาษี'),
-        row('เงินได้สุทธิ (เพื่อนำไปคิดภาษี)', 'รายได้รวม - ค่าใช้จ่ายและลดหย่อนทั้งหมด', fmtOrDash(res.netIncome)),
-        row('ฐานภาษีสูงสุดของคุณ', res.marginalRate > 0 ? 'อัตราภาษีแบบขั้นบันได' : 'ยกเว้นภาษี (≤ 150,000 บาท)', `<span class="font-semibold text-mint-800">${(res.marginalRate * 100).toFixed(0)}%</span>`),
-        row('ภาษีคำนวณได้ทั้งปี', res.totalTax > 0 ? 'คำนวณตามขั้นบันได 8 ขั้น' : 'ไม่ถึงเกณฑ์เสียภาษี', fmtOrDash(res.totalTax)),
-        row('หัก ภาษีหัก ณ ที่จ่ายที่จ่ายไปแล้ว', res.withholding > 0 ? 'ตามสลิป (ภ.ง.ด.1) / ใบ 50 ทวิ' : 'ยังไม่ได้ถูกหักภาษี', fmtOrDash(res.withholding, '-')),
-        `<tr class="bg-mint-100/70 border-t-2 border-mint-300">
+      // หมวดที่ 3: รายการลดหย่อนเพิ่มเติม (แสดงเฉพาะเมื่อมีรายการ > 0 เท่านั้น)
+      const extraRows = [];
+      let extraTotal = 0;
+      const addExtra = (name, detail, val) => {
+        if (val > 0) {
+          extraRows.push(row(name, detail, fmt(val)));
+          extraTotal += val;
+        }
+      };
+      addExtra('อุปการะบิดา-มารดา', `${state.parentsCount} คน (คนละ 30,000 บาท)`, res.parents);
+      addExtra('ประกันสุขภาพพ่อแม่', 'สูงสุด 15,000 บาท', res.parentHealthIns);
+      addExtra('กองทุนสำรองเลี้ยงชีพ (PVD)', 'ไม่เกิน 15% ของเงินเดือน', res.pvd);
+      addExtra('ดอกเบี้ยสินเชื่อที่อยู่อาศัย', 'สูงสุด 100,000 บาท', res.homeLoan);
+      addExtra('ประกันชีวิตทั่วไป', 'สูงสุด 100,000 บาท', res.lifeIns);
+      addExtra('ประกันสุขภาพตัวเอง', 'สูงสุด 25,000 บาท (รวมชีวิต ≤ 100k)', res.healthIns);
+      addExtra('กองทุน Thai ESG', 'สูงสุด 30% ไม่เกิน 300,000 บาท', res.thaiEsg);
+      addExtra('กองทุน RMF', 'สูงสุด 30% รวม PVD ≤ 500,000 บาท', res.rmf);
+      addExtra('Easy E-Receipt / ช้อปดีมีคืน', 'ตามใบกำกับภาษี e-Tax', res.eReceipt);
+      addExtra('เงินบริจาคทั่วไป (1 เท่า)', 'หักไม่เกิน 10% หลังลดหย่อนอื่น', res.donate1xEff);
+      addExtra('เงินบริจาคการศึกษา / รพ.รัฐ (2 เท่า)', 'ลดหย่อนได้ 2 เท่า (ไม่เกิน 10%)', res.donate2xEff);
+
+      if (extraRows.length > 0) {
+        rows.push(sec('หมวดที่ 3: รายการลดหย่อนเพิ่มเติม'));
+        rows.push(...extraRows);
+        rows.push(row('รวมลดหย่อนเพิ่มเติม', 'ยอดลดหย่อนเพิ่มเติมทั้งหมด', fmt(extraTotal), true));
+      }
+
+      // หมวดสรุปการคำนวณภาษี
+      const finalLabel = res.taxRefund > 0
+        ? 'สรุปยอดสุทธิ: ได้รับเงินภาษีคืน'
+        : (res.taxPayable > 0 ? 'สรุปยอดสุทธิ: ภาษีที่ต้องจ่ายเพิ่ม' : 'สรุปยอดสุทธิ: ไม่ต้องเสียภาษี');
+      const finalNote = res.taxRefund > 0
+        ? 'ยื่นขอคืนผ่านพร้อมเพย์เลขบัตรประชาชน'
+        : (res.taxPayable > 0 ? `เฉลี่ย ${fmt(res.taxPayable / 12)} บาท/เดือน` : 'เงินได้สุทธิไม่เกิน 150,000 บาท (ยกเว้นภาษี)');
+      const finalAmt = res.taxRefund > 0
+        ? `<span class="text-emerald-700 font-heading font-bold text-base">+${fmt(res.taxRefund)}</span>`
+        : (res.taxPayable > 0
+          ? `<span class="text-rose-600 font-heading font-bold text-base">${fmt(res.taxPayable)}</span>`
+          : `<span class="text-emerald-700 font-heading font-bold text-base">0</span>`);
+
+      rows.push(sec(extraRows.length > 0 ? 'หมวดที่ 4: สรุปการคำนวณภาษี' : 'หมวดที่ 3: สรุปการคำนวณภาษี'));
+      rows.push(row('รวมค่าใช้จ่ายและลดหย่อนทั้งหมด', 'ยอดหักออกจากรายได้รวมทั้งหมด', fmt(res.totalExpenseAndDeductions)));
+      rows.push(row('เงินได้สุทธิ (เพื่อนำไปคิดภาษี)', 'รายได้รวม - ค่าใช้จ่ายและลดหย่อนทั้งหมด', fmt(res.netIncome)));
+      rows.push(row('ฐานภาษีสูงสุดของคุณ', res.marginalRate > 0 ? 'อัตราภาษีแบบขั้นบันได' : 'ยกเว้นภาษี (≤ 150,000 บาท)', `<span class="font-semibold text-mint-800">${(res.marginalRate * 100).toFixed(0)}%</span>`));
+      rows.push(row('ภาษีที่คำนวณได้ตามขั้นบันได', res.totalTax > 0 ? 'คำนวณตามขั้นบันได 8 ขั้น' : 'ไม่ถึงเกณฑ์เสียภาษี', fmt(res.totalTax)));
+      if (res.withholding > 0) {
+        rows.push(row('หัก ภาษีหัก ณ ที่จ่ายที่จ่ายไปแล้ว', 'ตามสลิป (ภ.ง.ด.1) / ใบ 50 ทวิ', `-${fmt(res.withholding)}`));
+      }
+      rows.push(`
+        <tr class="bg-mint-100/70 border-t-2 border-mint-300">
           <td class="py-3.5 px-5 font-heading font-bold text-mint-900">${finalLabel}</td>
           <td class="py-3.5 px-4 text-xs font-medium text-mint-800">${finalNote}</td>
           <td class="py-3.5 px-5 text-right">${finalAmt}</td>
-        </tr>`
-      ].join('');
+        </tr>
+      `);
+
+      document.getElementById('full-summary-tbody').innerHTML = rows.join('');
     }
 
     function renderBracketTable(res) {
@@ -1869,15 +1896,38 @@
         ? `<div style="margin-top:6px;font-size:13px;color:#065f46;font-weight:600;">ผู้จัดทำ / หมายเหตุ: ${escapeHtml(state.pdfName.trim())}</div>`
         : '';
 
-      const activeBrackets = res.rows.filter(r => r.taxableInTier > 0 || r.idx === 0);
-      const miniBracketRows = activeBrackets.map(r => `
-        <tr style="border-bottom:1px solid #e2e8f0;">
-          <td style="padding:6px 10px;font-size:12px;color:#334155;">${r.label}</td>
-          <td style="padding:6px 10px;font-size:12px;text-align:center;color:#065f46;font-weight:600;">${r.rate === 0 ? 'ยกเว้น (0%)' : `${(r.rate * 100).toFixed(0)}%`}</td>
-          <td style="padding:6px 10px;font-size:12px;text-align:right;color:#334155;">${fmt(r.taxableInTier)}</td>
-          <td style="padding:6px 10px;font-size:12px;text-align:right;font-weight:600;color:#0f172a;">${fmt(r.taxInTier)}</td>
-        </tr>
-      `).join('');
+      const activeBrackets = res.rows.filter(r => r.taxableInTier > 0);
+      const miniBracketSection = res.netIncome <= 150000
+        ? `
+          <div style="margin-top:12px;padding:10px 14px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;font-size:12.5px;color:#065f46;">
+            <strong>การคำนวณภาษีตามขั้นบันได:</strong> เงินได้สุทธิ ${fmt(res.netIncome)} บาท (ไม่เกิน 150,000 บาท) ได้รับการยกเว้นภาษีในอัตรา 0% — <strong>ภาษีที่ต้องชำระ 0 บาท</strong>
+          </div>
+        `
+        : `
+          <div style="margin-top:12px;">
+            <div style="font-family:'Prompt',sans-serif;font-size:13px;font-weight:700;color:#065f46;margin-bottom:6px;">ตารางขั้นบันไดภาษีแบบย่อ (เงินได้สุทธิ ${fmt(res.netIncome)} บาท)</div>
+            <table style="width:100%;border-collapse:collapse;border:1px solid #e2e8f0;">
+              <thead>
+                <tr style="background:#ecfdf5;font-family:'Prompt',sans-serif;font-size:11.5px;color:#065f46;">
+                  <th style="padding:7px 10px;text-align:left;">ช่วงเงินได้สุทธิ (บาท)</th>
+                  <th style="padding:7px 10px;text-align:center;">อัตราภาษี</th>
+                  <th style="padding:7px 10px;text-align:right;">เงินได้ในขั้นนี้</th>
+                  <th style="padding:7px 10px;text-align:right;">ภาษีในขั้นนี้ (บาท)</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${activeBrackets.map(r => `
+                  <tr style="border-bottom:1px solid #e2e8f0;">
+                    <td style="padding:6px 10px;font-size:12px;color:#334155;">${r.label}</td>
+                    <td style="padding:6px 10px;font-size:12px;text-align:center;color:#065f46;font-weight:600;">${r.rate === 0 ? 'ยกเว้น (0%)' : `${(r.rate * 100).toFixed(0)}%`}</td>
+                    <td style="padding:6px 10px;font-size:12px;text-align:right;color:#334155;">${fmt(r.taxableInTier)}</td>
+                    <td style="padding:6px 10px;font-size:12px;text-align:right;font-weight:600;color:#0f172a;">${fmt(r.taxInTier)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
 
       const html = `
         <div style="padding:24px 28px;background:#ffffff;font-family:'Sarabun',sans-serif;">
@@ -1903,20 +1953,7 @@
             </thead>
             <tbody>${document.getElementById('full-summary-tbody').innerHTML}</tbody>
           </table>
-          <div style="margin-top:12px;">
-            <div style="font-family:'Prompt',sans-serif;font-size:13px;font-weight:700;color:#065f46;margin-bottom:6px;">ตารางขั้นบันไดภาษีแบบย่อ (เงินได้สุทธิ ${fmt(res.netIncome)} บาท)</div>
-            <table style="width:100%;border-collapse:collapse;border:1px solid #e2e8f0;">
-              <thead>
-                <tr style="background:#ecfdf5;font-family:'Prompt',sans-serif;font-size:11.5px;color:#065f46;">
-                  <th style="padding:7px 10px;text-align:left;">ช่วงเงินได้สุทธิ (บาท)</th>
-                  <th style="padding:7px 10px;text-align:center;">อัตราภาษี</th>
-                  <th style="padding:7px 10px;text-align:right;">เงินได้ในขั้นนี้</th>
-                  <th style="padding:7px 10px;text-align:right;">ภาษีในขั้นนี้ (บาท)</th>
-                </tr>
-              </thead>
-              <tbody>${miniBracketRows}</tbody>
-            </table>
-          </div>
+          ${miniBracketSection}
           <div style="margin-top:18px;padding-top:10px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;font-size:11px;color:#64748b;">
             <span>สร้างจากแอป FirstJob Tax • ใช้เพื่อการประมาณการและวางแผนภาษีเบื้องต้น</span>
             <span>วันที่พิมพ์: ${todayStr}</span>
@@ -1981,22 +2018,25 @@
       const res = calculateAll();
       const startM = getMonthObj(state.startMonth);
       const endM = getMonthObj(state.endMonth);
-      const dash = (n) => (Math.round(n) > 0 ? `${fmt(n)} บาท` : '-');
       const lines = [
         `📋 สรุปการคำนวณภาษี (FirstJob Tax)`,
         `ปีภาษี: ${state.taxYear} (${startM.short}–${endM.short} / ${res.monthsWorked} เดือน)`,
         `สถานะ: ${res.mustFile ? `ต้องยื่น ${res.formType}` : 'ยังไม่ถึงเกณฑ์ต้องยื่น'}`,
-        `รวมรายได้ทั้งปี: ${dash(res.grossIncome)}`,
-        `รวมค่าใช้จ่ายและลดหย่อน: ${dash(res.totalExpenseAndDeductions)}`,
-        `เงินได้สุทธิ: ${dash(res.netIncome)} (ฐานภาษี ${(res.marginalRate * 100).toFixed(0)}%)`,
-        `ภาษีคำนวณได้ทั้งปี: ${dash(res.totalTax)}`,
-        `หัก ณ ที่จ่ายแล้ว: ${dash(res.withholding)}`,
-        res.taxRefund > 0 ? `✅ ได้รับเงินภาษีคืน: ${fmt(res.taxRefund)} บาท` : (res.taxPayable > 0 ? `📌 ต้องจ่ายภาษีเพิ่ม: ${fmt(res.taxPayable)} บาท` : `✅ เสียภาษี 0 บาท`)
-      ].join('\n');
+        `รวมรายได้ทั้งปี: ${fmt(res.grossIncome)} บาท`,
+        `รวมค่าใช้จ่ายและลดหย่อน: ${fmt(res.totalExpenseAndDeductions)} บาท`,
+        `เงินได้สุทธิ: ${fmt(res.netIncome)} บาท (ฐานภาษี ${(res.marginalRate * 100).toFixed(0)}%)`,
+        `ภาษีที่คำนวณได้ทั้งปี: ${fmt(res.totalTax)} บาท`
+      ];
+      if (res.withholding > 0) lines.push(`หัก ณ ที่จ่ายแล้ว: ${fmt(res.withholding)} บาท`);
+      lines.push(
+        res.taxRefund > 0
+          ? `✅ ได้รับเงินภาษีคืน: ${fmt(res.taxRefund)} บาท`
+          : (res.taxPayable > 0 ? `📌 ต้องจ่ายภาษีเพิ่ม: ${fmt(res.taxPayable)} บาท` : `✅ ไม่ต้องเสียภาษี (0 บาท)`)
+      );
 
       try {
         const ta = document.createElement('textarea');
-        ta.value = lines;
+        ta.value = lines.join('\n');
         ta.style.cssText = 'position:fixed;opacity:0;';
         document.body.appendChild(ta);
         ta.select();
