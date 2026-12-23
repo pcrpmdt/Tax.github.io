@@ -1,0 +1,2160 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FirstJob Tax — คำนวณและวางแผนภาษีเด็กจบใหม่</title>
+  <meta name="description" content="แอปคำนวณและวางแผนภาษีเงินได้บุคคลธรรมดาสำหรับเด็กจบใหม่ เงินเดือนตั้งแต่ 15,000 บาทขึ้นไป เรียงขั้นตอนเข้าใจง่าย พร้อมตารางสรุปและคู่มือเอกสาร" />
+
+  <!-- Google Fonts: Prompt & Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- html2canvas & jsPDF for Thai-safe High-Res PDF Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            heading: ['Prompt', 'sans-serif'],
+            body: ['Sarabun', 'sans-serif'],
+          },
+          colors: {
+            mint: {
+              50: '#f0fdf4',
+              100: '#ecfdf5',
+              200: '#d1fae5',
+              300: '#a7f3d0',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f0fdf4;
+      color: #1e293b;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Prompt', sans-serif;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 999px;
+      background: #d1fae5;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #059669;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.35);
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #047857;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #059669;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.35);
+      cursor: pointer;
+    }
+
+    /* Tab Panel Transition */
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.2s ease-out;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Accordion */
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    details[open] .chevron-icon { transform: rotate(180deg); }
+
+    /* Custom Toggle Switch */
+    .toggle-checkbox:checked + .toggle-label {
+      background-color: #059669;
+    }
+    .toggle-checkbox:checked + .toggle-label .toggle-dot {
+      transform: translateX(18px);
+    }
+
+    /* Print Styles */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      header, footer, .no-print, #mobile-nav, #toast-container {
+        display: none !important;
+      }
+      .tab-panel {
+        display: none !important;
+      }
+      #panel-calculator {
+        display: block !important;
+      }
+      #calculator-top-grid {
+        display: none !important;
+      }
+      #summary-table-section {
+        display: block !important;
+        margin-top: 0 !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-20 md:pb-0">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-mint-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-mint-500 to-mint-700 flex items-center justify-center text-white shadow-md shadow-mint-500/25 shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <div class="truncate">
+            <div class="flex items-center gap-2">
+              <h1 class="font-heading font-bold text-lg sm:text-xl text-mint-900 tracking-tight truncate">FirstJob Tax</h1>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-mint-100 text-mint-800 border border-mint-200">
+                เงินเดือน 15,000+
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 truncate">คำนวณและวางแผนภาษีเด็กจบใหม่ เข้าใจง่ายเป็นขั้นเป็นตอน</p>
+          </div>
+        </div>
+
+        <!-- Header Right CTA -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="resetToDefaults()" title="ล้างค่าทั้งหมด" class="hidden sm:inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-heading font-medium text-slate-600 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span>รีเซ็ต</span>
+          </button>
+          <a href="https://efiling.rd.go.th" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl bg-mint-600 hover:bg-mint-700 active:scale-[0.98] text-white font-heading font-medium text-xs sm:text-sm shadow-md shadow-mint-600/25 transition">
+            <span>ยื่นภาษีออนไลน์</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation Tabs (4 Main Tabs) -->
+      <nav class="hidden md:flex items-center gap-2 -mb-px pt-1 overflow-x-auto" aria-label="Main Tabs">
+        <button type="button" data-tab="calculator" onclick="switchTab('calculator')" class="desktop-tab px-4 py-3 text-sm font-heading font-medium border-b-2 transition flex items-center gap-2 whitespace-nowrap">
+          <span>1. คำนวณภาษี</span>
+        </button>
+        <button type="button" data-tab="table" onclick="switchTab('table')" class="desktop-tab px-4 py-3 text-sm font-heading font-medium border-b-2 transition flex items-center gap-2 whitespace-nowrap">
+          <span>2. ตารางขั้นบันไดภาษี</span>
+        </button>
+        <button type="button" data-tab="docs" onclick="switchTab('docs')" class="desktop-tab px-4 py-3 text-sm font-heading font-medium border-b-2 transition flex items-center gap-2 whitespace-nowrap">
+          <span>3. ลดหย่อน &amp; เอกสาร</span>
+        </button>
+        <button type="button" data-tab="calendar" onclick="switchTab('calendar')" class="desktop-tab px-4 py-3 text-sm font-heading font-medium border-b-2 transition flex items-center gap-2 whitespace-nowrap">
+          <span>4. ปฏิทิน &amp; ยื่นภาษี</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- =========================================================
+         TAB 1: 1. คำนวณภาษี (Step 1 -> 2 -> 3 -> 4 + Sticky Card + Full Summary Table)
+    ========================================================== -->
+    <section id="panel-calculator" class="tab-panel active space-y-8">
+
+      <!-- Top Grid: Steps (Left 7 cols) + Real-Time Summary Card (Right 5 cols) -->
+      <div id="calculator-top-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- LEFT COLUMN: STEP-BY-STEP FORM -->
+        <div class="lg:col-span-7 space-y-5">
+
+          <!-- STEP 1: ช่วงเวลาที่ทำงานและปีภาษี -->
+          <div class="bg-white rounded-2xl border border-mint-200 shadow-sm p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div class="flex items-center gap-2.5">
+                <span class="px-2.5 py-1 rounded-xl bg-mint-600 text-white font-heading font-bold text-xs tracking-wide shadow-sm">STEP 1</span>
+                <h2 class="font-heading font-bold text-base sm:text-lg text-mint-900">ช่วงเวลาที่ทำงานและปีภาษี</h2>
+              </div>
+              <span id="work-months-pill" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-heading font-semibold bg-mint-100 text-mint-800 border border-mint-200">
+                รวม 12 เดือน
+              </span>
+            </div>
+
+            <!-- Quick Month Presets -->
+            <div class="flex flex-wrap gap-2 mb-4">
+              <button type="button" onclick="setMonthPreset(1, 12)" data-mp="1-12" class="month-preset-btn px-3 py-1.5 rounded-xl text-xs font-medium border transition">เต็มปี (12 เดือน)</button>
+              <button type="button" onclick="setMonthPreset(7, 12)" data-mp="7-12" class="month-preset-btn px-3 py-1.5 rounded-xl text-xs font-medium border transition">เริ่ม ก.ค. (6 เดือน)</button>
+              <button type="button" onclick="setMonthPreset(8, 12)" data-mp="8-12" class="month-preset-btn px-3 py-1.5 rounded-xl text-xs font-medium border transition">เริ่ม ส.ค. (5 เดือน)</button>
+              <button type="button" onclick="setMonthPreset(9, 12)" data-mp="9-12" class="month-preset-btn px-3 py-1.5 rounded-xl text-xs font-medium border transition">เริ่ม ก.ย. (4 เดือน)</button>
+            </div>
+
+            <!-- Year, Start Month, End Month -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="select-tax-year" class="block text-xs font-semibold text-slate-600 mb-1">ปีภาษี (พ.ศ.)</label>
+                <select id="select-tax-year" class="w-full rounded-xl border border-mint-300 bg-mint-50/50 px-3 py-2.5 text-sm font-medium text-mint-900 focus:outline-none focus:ring-2 focus:ring-mint-500">
+                  <option value="2568">ปีภาษี 2568</option>
+                  <option value="2569" selected>ปีภาษี 2569</option>
+                  <option value="2570">ปีภาษี 2570</option>
+                </select>
+              </div>
+              <div>
+                <label for="select-start-month" class="block text-xs font-semibold text-slate-600 mb-1">เริ่มรับเงินเดือนตั้งแต่เดือน</label>
+                <select id="select-start-month" class="w-full rounded-xl border border-mint-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-mint-500"></select>
+              </div>
+              <div>
+                <label for="select-end-month" class="block text-xs font-semibold text-slate-600 mb-1">สิ้นสุดเดือน</label>
+                <select id="select-end-month" class="w-full rounded-xl border border-mint-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-mint-500"></select>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 2: รายได้ของคุณ (เริ่มขั้นต่ำ 15,000 บาท) -->
+          <div class="bg-white rounded-2xl border border-mint-200 shadow-sm p-5 sm:p-6 space-y-4">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-xl bg-mint-600 text-white font-heading font-bold text-xs tracking-wide shadow-sm">STEP 2</span>
+              <h2 class="font-heading font-bold text-base sm:text-lg text-mint-900">รายได้ของคุณ (เริ่มขั้นต่ำ 15,000 บาท)</h2>
+            </div>
+
+            <!-- Salary Presets -->
+            <div>
+              <label class="block text-xs font-medium text-slate-500 mb-2">เลือกเงินเดือนเริ่มต้นยอดฮิต (บาท/เดือน):</label>
+              <div class="flex flex-wrap gap-1.5 sm:gap-2">
+                <button type="button" data-salary="15000" onclick="setSalaryPreset(15000)" class="preset-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border transition">15,000</button>
+                <button type="button" data-salary="18000" onclick="setSalaryPreset(18000)" class="preset-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border transition">18,000</button>
+                <button type="button" data-salary="20000" onclick="setSalaryPreset(20000)" class="preset-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border transition">20,000</button>
+                <button type="button" data-salary="25000" onclick="setSalaryPreset(25000)" class="preset-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border transition">25,000</button>
+                <button type="button" data-salary="30000" onclick="setSalaryPreset(30000)" class="preset-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border transition">30,000</button>
+                <button type="button" data-salary="40000" onclick="setSalaryPreset(40000)" class="preset-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border transition">40,000</button>
+                <button type="button" data-salary="50000" onclick="setSalaryPreset(50000)" class="preset-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border transition">50,000</button>
+              </div>
+            </div>
+
+            <!-- Monthly Salary Slider & Input -->
+            <div class="bg-mint-50 rounded-xl p-4 border border-mint-200">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+                <label for="input-salary" class="text-sm font-semibold text-slate-700">เงินเดือนต่อเดือน (บาท)</label>
+                <div class="relative w-full sm:w-44">
+                  <input type="number" id="input-salary" min="0" step="500" value="15000"
+                         class="w-full rounded-xl border border-mint-300 bg-white px-3.5 py-2 text-right font-heading font-bold text-mint-800 focus:outline-none focus:ring-2 focus:ring-mint-500" />
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">฿</span>
+                </div>
+              </div>
+              <input type="range" id="slider-salary" min="15000" max="100000" step="500" value="15000" class="w-full" />
+              <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                <span>15,000</span>
+                <span>35,000</span>
+                <span>60,000</span>
+                <span>100,000+</span>
+              </div>
+            </div>
+
+            <!-- Fixed Allowance per month -->
+            <div>
+              <label for="input-allowance" class="block text-xs font-semibold text-slate-700 mb-1">ค่าเดินทาง / ค่าโทรศัพท์ / เบี้ยเลี้ยงเหมาจ่าย ต่อเดือน (บาท)</label>
+              <input type="number" id="input-allowance" min="0" step="500" placeholder="0 — ถ้าไม่มีเว้นว่าง"
+                     class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-right font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-mint-500" />
+              <p class="text-[11px] text-slate-500 mt-1">💡 เงินเหมาจ่ายประจำทุกเดือน (เช่น ค่าเดินทางคงที่ 19,000 บ.) จะถูกนับรวมเป็นรายได้เพื่อคิดภาษีด้วย</p>
+            </div>
+
+            <!-- Bonus & Other Income -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div>
+                <label for="input-bonus" class="block text-xs font-semibold text-slate-700 mb-1">โบนัสทั้งปี (บาท)</label>
+                <input type="number" id="input-bonus" min="0" step="1000" placeholder="0 — ถ้าไม่มีเว้นว่าง"
+                       class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-right font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-mint-500" />
+              </div>
+              <div>
+                <label for="input-other-income" class="block text-xs font-semibold text-slate-700 mb-1">รายได้เสริม / OT / ฟรีแลนซ์ ทั้งปี (บาท)</label>
+                <input type="number" id="input-other-income" min="0" step="500" placeholder="0 — ถ้าไม่มีเว้นว่าง"
+                       class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-right font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-mint-500" />
+              </div>
+            </div>
+
+            <!-- Other Income Type Selector -->
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-600">ประเภทรายได้เสริม / OT ด้านบน:</span>
+              <div class="inline-flex rounded-lg border border-mint-200 p-0.5 bg-white text-xs">
+                <button type="button" id="other-type-401" onclick="setOtherIncomeType('40(1)')" class="px-3 py-1.5 rounded-md font-heading font-medium transition">OT / เงินได้ 40(1)</button>
+                <button type="button" id="other-type-402" onclick="setOtherIncomeType('40(2)')" class="px-3 py-1.5 rounded-md font-heading font-medium transition">ฟรีแลนซ์ / คอมมิชชัน 40(2)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 3: ประกันสังคม & ภาษีหัก ณ ที่จ่าย -->
+          <div class="bg-white rounded-2xl border border-mint-200 shadow-sm p-5 sm:p-6 space-y-4">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-xl bg-mint-600 text-white font-heading font-bold text-xs tracking-wide shadow-sm">STEP 3</span>
+              <h2 class="font-heading font-bold text-base sm:text-lg text-mint-900">ประกันสังคม &amp; ภาษีหัก ณ ที่จ่าย (ดูจากสลิป)</h2>
+            </div>
+
+            <!-- SSO Auto Toggle -->
+            <div class="rounded-xl bg-mint-50/70 border border-mint-200 p-4 space-y-3">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-sm font-semibold text-slate-800">ประกันสังคม (SSO)</p>
+                  <p id="sso-cap-hint" class="text-[11px] text-mint-700 mt-0.5">คำนวณอัตโนมัติ 5% (ปี 2569 เพดาน 17,500 = สูงสุด 875 บ./เดือน)</p>
+                </div>
+                <label class="flex items-center gap-2 cursor-pointer shrink-0">
+                  <span class="text-xs font-medium text-slate-600">อัตโนมัติ</span>
+                  <div class="relative">
+                    <input type="checkbox" id="toggle-sso-auto" checked class="toggle-checkbox sr-only" />
+                    <div class="toggle-label w-10 h-5 bg-slate-300 rounded-full transition-colors duration-200 flex items-center p-0.5">
+                      <div class="toggle-dot w-4 h-4 bg-white rounded-full shadow transition-transform duration-200"></div>
+                    </div>
+                  </div>
+                </label>
+              </div>
+              <div class="flex items-center gap-2">
+                <input type="number" id="input-sso" min="0" max="10500" step="100" disabled
+                       class="w-full rounded-xl border border-mint-300 bg-white/80 px-3.5 py-2 text-sm text-right font-heading font-semibold text-mint-800 disabled:text-slate-600 focus:outline-none focus:ring-2 focus:ring-mint-500" />
+                <span class="text-xs text-slate-500 whitespace-nowrap">บาท / ปี</span>
+              </div>
+            </div>
+
+            <!-- Withholding Tax -->
+            <div>
+              <label for="input-withholding" class="block text-xs font-semibold text-slate-700 mb-1">ภาษีหัก ณ ที่จ่าย (ภ.ง.ด.1) ที่ถูกหักไปแล้วทั้งปี (บาท)</label>
+              <input type="number" id="input-withholding" min="0" step="100" placeholder="0 — ถ้าเป็น 0 ให้เว้นว่าง"
+                     class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-right font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-mint-500" />
+              <p class="text-[11px] text-slate-500 mt-1">💡 ดูจากสลิปเงินเดือนช่อง Withholding Tax / ภ.ง.ด.1 (ยอดสะสม YTD) หรือใบ 50 ทวิ ถ้าเป็น 0 ให้เว้นว่าง</p>
+            </div>
+          </div>
+
+          <!-- STEP 4: รายการลดหย่อนภาษีเพิ่มเติม -->
+          <div class="bg-white rounded-2xl border border-mint-200 shadow-sm p-5 sm:p-6 space-y-4">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-xl bg-mint-600 text-white font-heading font-bold text-xs tracking-wide shadow-sm">STEP 4</span>
+              <h2 class="font-heading font-bold text-base sm:text-lg text-mint-900">รายการลดหย่อนภาษีเพิ่มเติม (กรอกเฉพาะที่มี)</h2>
+            </div>
+
+            <!-- Auto Allowances Badges -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="rounded-xl bg-mint-50 border border-mint-200 px-3.5 py-2.5 flex items-center justify-between">
+                <span class="text-xs text-slate-600">ค่าใช้จ่ายเหมา 50% (≤100k)</span>
+                <span id="badge-auto-expense" class="font-heading font-bold text-sm text-mint-700">90,000 ฿</span>
+              </div>
+              <div class="rounded-xl bg-mint-50 border border-mint-200 px-3.5 py-2.5 flex items-center justify-between">
+                <span class="text-xs text-slate-600">ลดหย่อนส่วนตัว (อัตโนมัติ)</span>
+                <span class="font-heading font-bold text-sm text-mint-700">60,000 ฿</span>
+              </div>
+            </div>
+
+            <!-- Grouped Optional Deductions -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+              <!-- PVD -->
+              <div>
+                <label for="input-pvd" class="block text-xs font-semibold text-slate-700 mb-1">กองทุนสำรองเลี้ยงชีพ (PVD) ทั้งปี</label>
+                <input type="number" id="input-pvd" min="0" max="500000" step="500" placeholder="0 — เว้นว่างได้"
+                       class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-right font-medium placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-mint-500" />
+              </div>
+
+              <!-- Parents -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">ลดหย่อนบิดา-มารดา (อายุ 60+ ปี)</label>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button type="button" data-parents="0" onclick="setParentsCount(0)" class="parent-btn py-2 rounded-xl border text-xs font-semibold transition">0 คน</button>
+                  <button type="button" data-parents="1" onclick="setParentsCount(1)" class="parent-btn py-2 rounded-xl border text-xs font-semibold transition">1 คน (30k)</button>
+                  <button type="button" data-parents="2" onclick="setParentsCount(2)" class="parent-btn py-2 rounded-xl border text-xs font-semibold transition">2 คน (60k)</button>
+                </div>
+              </div>
+
+              <!-- Life Insurance -->
+              <div>
+                <label for="input-life-ins" class="block text-xs font-semibold text-slate-700 mb-1">ประกันชีวิตทั่วไป (สูงสุด 100,000)</label>
+                <input type="number" id="input-life-ins" min="0" max="100000" step="1000" placeholder="0 — เว้นว่างได้"
+                       class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-right font-medium placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-mint-500" />
+              </div>
+
+              <!-- Health Insurance -->
+              <div>
+                <label for="input-health-ins" class="block text-xs font-semibold text-slate-700 mb-1">ประกันสุขภาพตนเอง (สูงสุด 25,000)</label>
+                <input type="number" id="input-health-ins" min="0" max="25000" step="1000" placeholder="0 — เว้นว่างได้"
+                       class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-right font-medium placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-mint-500" />
+                <p class="text-[11px] text-slate-400 mt-0.5">รวมกับประกันชีวิตไม่เกิน 100,000 บาท</p>
+              </div>
+
+              <!-- Parent Health Insurance -->
+              <div>
+                <label for="input-parent-health-ins" class="block text-xs font-semibold text-slate-700 mb-1">ประกันสุขภาพพ่อแม่ (สูงสุด 15,000)</label>
+                <input type="number" id="input-parent-health-ins" min="0" max="15000" step="1000" placeholder="0 — เว้นว่างได้"
+                       class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-right font-medium placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-mint-500" />
+              </div>
+
+              <!-- Thai ESG -->
+              <div>
+                <label for="input-thaiesg" class="block text-xs font-semibold text-slate-700 mb-1">กองทุน Thai ESG (≤30% สูงสุด 300k)</label>
+                <input type="number" id="input-thaiesg" min="0" max="300000" step="1000" placeholder="0 — เว้นว่างได้"
+                       class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-right font-medium placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-mint-500" />
+              </div>
+
+              <!-- RMF -->
+              <div>
+                <label for="input-rmf" class="block text-xs font-semibold text-slate-700 mb-1">กองทุน RMF (≤30% รวม PVD ≤500k)</label>
+                <input type="number" id="input-rmf" min="0" max="500000" step="1000" placeholder="0 — เว้นว่างได้"
+                       class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-right font-medium placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-mint-500" />
+              </div>
+
+              <!-- Home Loan -->
+              <div>
+                <label for="input-homeloan" class="block text-xs font-semibold text-slate-700 mb-1">ดอกเบี้ยกู้ซื้อบ้าน/คอนโด (สูงสุด 100k)</label>
+                <input type="number" id="input-homeloan" min="0" max="100000" step="1000" placeholder="0 — เว้นว่างได้"
+                       class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-right font-medium placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-mint-500" />
+              </div>
+
+              <!-- Easy E-Receipt -->
+              <div>
+                <label for="input-ereceipt" class="block text-xs font-semibold text-slate-700 mb-1">Easy E-Receipt / ช้อปลดหย่อน</label>
+                <input type="number" id="input-ereceipt" min="0" max="50000" step="500" placeholder="0 — เว้นว่างได้"
+                       class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-right font-medium placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-mint-500" />
+              </div>
+
+              <!-- Donate 1x -->
+              <div>
+                <label for="input-donate-1x" class="block text-xs font-semibold text-slate-700 mb-1">เงินบริจาคทั่วไป (ลดหย่อน 1 เท่า)</label>
+                <input type="number" id="input-donate-1x" min="0" step="500" placeholder="0 — เว้นว่างได้"
+                       class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-right font-medium placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-mint-500" />
+              </div>
+
+              <!-- Donate 2x -->
+              <div>
+                <label for="input-donate-2x" class="block text-xs font-semibold text-slate-700 mb-1">บริจาคการศึกษา / รพ.รัฐ (2 เท่า)</label>
+                <input type="number" id="input-donate-2x" min="0" step="500" placeholder="0 — เว้นว่างได้"
+                       class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-right font-medium placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-mint-500" />
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- RIGHT COLUMN: STICKY REAL-TIME SUMMARY CARD (5 cols) -->
+        <div class="lg:col-span-5 lg:sticky lg:top-28 space-y-5">
+          <div class="bg-white rounded-2xl border-2 border-mint-300 shadow-md shadow-mint-900/5 overflow-hidden">
+            <div class="bg-mint-800 px-5 py-3.5 text-white flex items-center justify-between">
+              <span class="font-heading font-semibold text-sm flex items-center gap-2">
+                <svg class="w-4 h-4 text-mint-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                สรุปผลภาษีของคุณ (เรียลไทม์)
+              </span>
+              <span id="card-form-badge" class="px-2.5 py-0.5 rounded-md bg-white/15 text-xs font-heading font-semibold">ภ.ง.ด.91</span>
+            </div>
+
+            <div class="p-4 sm:p-5 space-y-4">
+              <!-- 2 Prominent Status Boxes -->
+              <div class="grid grid-cols-1 gap-3">
+                <div id="status-box-filing" class="rounded-xl p-4 border"></div>
+                <div id="status-box-tax" class="rounded-xl p-4 border"></div>
+              </div>
+
+              <!-- SVG Donut Chart + Breakdown -->
+              <div class="flex flex-col sm:flex-row items-center gap-4 pt-3 border-t border-slate-100">
+                <div class="relative w-32 h-32 shrink-0">
+                  <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90">
+                    <circle cx="60" cy="60" r="46" fill="none" stroke="#ecfdf5" stroke-width="14" />
+                    <circle id="donut-deduction" cx="60" cy="60" r="46" fill="none" stroke="#a7f3d0" stroke-width="14" stroke-dasharray="0 289.03" class="transition-all duration-300" />
+                    <circle id="donut-net" cx="60" cy="60" r="46" fill="none" stroke="#10b981" stroke-width="14" stroke-dasharray="0 289.03" class="transition-all duration-300" />
+                    <circle id="donut-tax" cx="60" cy="60" r="46" fill="none" stroke="#f43f5e" stroke-width="14" stroke-dasharray="0 289.03" class="transition-all duration-300" />
+                  </svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                    <span class="text-[10px] text-slate-400">เงินได้สุทธิ</span>
+                    <span id="donut-center-val" class="font-heading font-bold text-xs text-slate-800">0 ฿</span>
+                  </div>
+                </div>
+
+                <div class="flex-1 w-full space-y-1.5 text-xs">
+                  <div class="flex justify-between items-center">
+                    <span class="text-slate-500">รวมรายได้ทั้งปี</span>
+                    <span id="card-gross" class="font-semibold text-slate-800">0 ฿</span>
+                  </div>
+                  <div class="flex justify-between items-center">
+                    <span class="text-slate-500 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-mint-300"></span>ค่าใช้จ่าย + ลดหย่อน</span>
+                    <span id="card-deductions" class="font-medium text-mint-700">-0 ฿</span>
+                  </div>
+                  <div class="flex justify-between items-center">
+                    <span class="text-slate-500 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-mint-500"></span>เงินได้สุทธิ</span>
+                    <span id="card-net" class="font-semibold text-slate-800">0 ฿</span>
+                  </div>
+                  <div class="flex justify-between items-center pt-1.5 border-t border-slate-100">
+                    <span class="font-semibold text-slate-800 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>ภาษีคำนวณทั้งปี</span>
+                    <span id="card-tax" class="font-heading font-bold text-slate-900">0 ฿</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Mini Deduction Simulator -->
+              <div class="rounded-xl bg-mint-50/80 border border-mint-200 p-3.5 space-y-2">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-heading font-semibold text-mint-900">💡 จำลองลดหย่อนเพิ่มอีก</span>
+                  <div class="flex items-center gap-1">
+                    <input type="number" id="input-sim-extra" min="0" max="300000" step="5000" value="10000"
+                           class="w-24 rounded-lg border border-mint-300 bg-white px-2 py-1 text-right font-heading font-bold text-mint-800 text-xs focus:outline-none focus:ring-2 focus:ring-mint-500" />
+                    <span class="text-slate-500">฿</span>
+                  </div>
+                </div>
+                <p id="sim-result-text" class="text-xs text-mint-800 leading-relaxed">
+                  จะช่วยประหยัดภาษีได้เพิ่ม <strong class="text-mint-700">0 บาท</strong>
+                </p>
+              </div>
+
+              <!-- Quick Action Buttons -->
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <button type="button" onclick="scrollToSummaryTable()" class="py-2.5 px-3 rounded-xl bg-mint-600 hover:bg-mint-700 text-white font-heading font-medium text-xs shadow-sm transition flex items-center justify-center gap-1">
+                  <span>ดูตารางสรุปด้านล่าง</span>
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+                </button>
+                <button type="button" onclick="resetToDefaults()" class="py-2.5 px-3 rounded-xl bg-slate-50 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200 hover:border-rose-200 font-heading font-medium text-xs transition">
+                  รีเซ็ตข้อมูลทั้งหมด
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- =========================================================
+           FULL-WIDTH SUMMARY TABLE AT BOTTOM OF TAB 1
+      ========================================================== -->
+      <div id="summary-table-section" class="bg-white rounded-2xl border border-mint-200 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-mint-100 space-y-4 bg-mint-50/50">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-heading font-bold text-lg sm:text-xl text-mint-900 flex items-center gap-2">
+                <span>📋</span> ตารางสรุปตัวเลขทั้งหมดจากการกรอกข้อมูล
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">รายการใดที่ไม่ได้กรอกหรือมีค่าเป็น 0 จะแสดงเป็นเครื่องหมายขีด ( - ) เพื่อให้อ่านง่าย</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 no-print">
+              <button type="button" onclick="exportSummaryPDF(this)" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-mint-600 hover:bg-mint-700 active:scale-[0.98] text-white font-heading font-semibold text-xs sm:text-sm shadow-md shadow-mint-600/25 transition disabled:opacity-60 disabled:cursor-wait">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <span>ดาวน์โหลด PDF (ตารางสรุป)</span>
+              </button>
+              <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white hover:bg-mint-100 text-mint-800 border border-mint-300 font-heading font-medium text-xs shadow-sm transition">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                <span>พิมพ์ / Save PDF</span>
+              </button>
+              <button type="button" onclick="copySummaryText()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white hover:bg-mint-100 text-slate-700 border border-slate-200 font-heading font-medium text-xs shadow-sm transition">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                <span>คัดลอกข้อความสรุป</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Optional Name / Note for PDF Header -->
+          <div class="no-print flex flex-col sm:flex-row sm:items-center gap-2 pt-2 border-t border-mint-200/70">
+            <label for="input-pdf-name" class="text-xs font-heading font-semibold text-mint-900 whitespace-nowrap">ชื่อ-นามสกุล / หมายเหตุบนหัวเอกสาร PDF (ไม่บังคับ):</label>
+            <input type="text" id="input-pdf-name" maxlength="80" placeholder="เช่น นายสมชาย ใจดี (พนักงานใหม่ ก.ย. 2569)"
+                   class="flex-1 rounded-xl border border-mint-200 bg-white px-3.5 py-2 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-mint-500" />
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[640px]">
+            <thead>
+              <tr class="bg-mint-100/70 border-b border-mint-200 text-xs font-heading font-semibold text-mint-900">
+                <th class="py-3 px-5 w-5/12">หมวดหมู่ / รายการ</th>
+                <th class="py-3 px-4 w-4/12">รายละเอียด / เงื่อนไข</th>
+                <th class="py-3 px-5 w-3/12 text-right">จำนวนเงิน (บาท)</th>
+              </tr>
+            </thead>
+            <tbody id="full-summary-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =========================================================
+         TAB 2: 2. ตารางขั้นบันไดภาษี
+    ========================================================== -->
+    <section id="panel-table" class="tab-panel space-y-6">
+
+      <!-- 8-Tier Progressive Tax Table -->
+      <div class="bg-white rounded-2xl border border-mint-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="font-heading font-bold text-lg sm:text-xl text-mint-900">ตารางคำนวณภาษีแบบขั้นบันได 8 ขั้น</h2>
+            <p class="text-xs sm:text-sm text-slate-500">คำนวณจากเงินได้สุทธิปัจจุบันของคุณ: <strong id="tbl-net-income-display" class="text-mint-700">0 บาท</strong></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 self-start sm:self-center">
+            <div id="tbl-current-bracket-pill" class="inline-flex items-center px-3 py-1.5 rounded-xl bg-mint-100 text-mint-800 font-heading font-semibold text-sm">
+              ฐานภาษีปัจจุบัน: 0%
+            </div>
+            <button type="button" onclick="exportBracketPDF(this)" class="no-print inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-mint-600 hover:bg-mint-700 text-white font-heading font-semibold text-xs shadow-sm transition disabled:opacity-60 disabled:cursor-wait">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              <span>ส่งออก PDF ตารางขั้นบันได</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto -mx-5 sm:mx-0">
+          <table class="w-full text-left border-collapse min-w-[600px]">
+            <thead>
+              <tr class="bg-mint-50 border-y border-mint-200 text-xs font-heading font-semibold text-mint-900">
+                <th class="py-3 px-4">ช่วงเงินได้สุทธิ (บาท/ปี)</th>
+                <th class="py-3 px-3 text-center">อัตราภาษี</th>
+                <th class="py-3 px-4 text-right">เงินได้ของคุณในขั้นนี้</th>
+                <th class="py-3 px-4 text-right">ภาษีในขั้นนี้</th>
+                <th class="py-3 px-4 text-right">ภาษีสะสม</th>
+              </tr>
+            </thead>
+            <tbody id="tax-bracket-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+            <tfoot>
+              <tr class="bg-mint-700 text-white font-heading font-semibold text-sm">
+                <td colspan="2" class="py-3.5 px-4 rounded-bl-xl">รวมภาษีที่ต้องชำระทั้งปี</td>
+                <td id="tbl-total-net" class="py-3.5 px-4 text-right">0</td>
+                <td id="tbl-total-tax" class="py-3.5 px-4 text-right">0</td>
+                <td id="tbl-total-cum" class="py-3.5 px-4 text-right rounded-br-xl">0 ฿</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Fresh Grad Reference Table (15,000 - 60,000 THB) -->
+      <div class="bg-white rounded-2xl border border-mint-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="font-heading font-bold text-lg text-mint-900">ตารางเปรียบเทียบเงินเดือนเด็กจบใหม่ (15,000 – 60,000 บาท)</h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">คำนวณตามช่วงเวลาทำงานและปีภาษีที่คุณเลือกไว้ (หักค่าใช้จ่ายเหมา + ส่วนตัว + ประกันสังคม)</p>
+          </div>
+          <span id="ref-table-months-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-heading font-semibold bg-mint-100 text-mint-800 border border-mint-200 self-start">
+            อ้างอิงทำงาน 12 เดือน
+          </span>
+        </div>
+
+        <div class="overflow-x-auto -mx-5 sm:mx-0">
+          <table class="w-full text-left border-collapse min-w-[740px]">
+            <thead>
+              <tr class="bg-mint-50 border-y border-mint-200 text-xs font-heading font-semibold text-mint-900">
+                <th class="py-3 px-4">เงินเดือน/เดือน</th>
+                <th class="py-3 px-3 text-right" id="ref-col-gross">รายได้รวม (12 เดือน)</th>
+                <th class="py-3 px-3 text-center">ต้องยื่นภาษีไหม?</th>
+                <th class="py-3 px-3 text-right">เงินได้สุทธิ</th>
+                <th class="py-3 px-3 text-center">ฐานภาษี</th>
+                <th class="py-3 px-3 text-right">ภาษีที่ต้องจ่าย</th>
+                <th class="py-3 px-4 text-center">ดึงไปคำนวณ</th>
+              </tr>
+            </thead>
+            <tbody id="freshgrad-ref-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =========================================================
+         TAB 3: 3. ลดหย่อน & เอกสาร
+    ========================================================== -->
+    <section id="panel-docs" class="tab-panel space-y-6">
+
+      <!-- Quick Answer Banner -->
+      <div class="rounded-2xl bg-gradient-to-r from-mint-700 to-mint-600 text-white p-5 sm:p-6 shadow-md">
+        <h2 class="font-heading font-bold text-lg sm:text-xl flex items-center gap-2">
+          <span>📸</span> ตอนยื่นภาษีออนไลน์ ต้องถ่ายรูปส่งใบเสร็จเลยไหม?
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3 text-xs sm:text-sm text-mint-50">
+          <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3.5 border border-white/15">
+            <p class="font-heading font-semibold text-white mb-1">1. ตอนกดยื่นครั้งแรกใน E-Filing: <span class="underline decoration-mint-300">ยังไม่ต้องอัปโหลดรูป!</span></p>
+            <p class="leading-relaxed">แค่กรอกตัวเลขตามจริง (หรือกดดึงข้อมูลอัตโนมัติจากระบบ D-MyTax) แล้วกดยื่นแบบได้เลย</p>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3.5 border border-white/15">
+            <p class="font-heading font-semibold text-white mb-1">2. เมื่อไหร่ต้องถ่ายรูป/อัปโหลดส่ง?</p>
+            <p class="leading-relaxed">เมื่อคุณ <strong>ขอคืนภาษี</strong> หรือระบบสุ่มตรวจ สรรพากรจะแจ้งเตือนให้เข้า D-MyTax เพื่ออัปโหลดไฟล์/รูปเอกสาร (ควรเก็บเอกสารไว้ <strong>อย่างน้อย 5 ปี</strong>)</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Filter Pills (4 Categories) -->
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" data-filter="all" onclick="setDocFilter('all')" class="doc-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-heading font-medium border transition">ทั้งหมด (11 รายการ)</button>
+          <button type="button" data-filter="none" onclick="setDocFilter('none')" class="doc-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-heading font-medium border transition">🟢 ไม่ต้องเก็บเอกสาร</button>
+          <button type="button" data-filter="auto" onclick="setDocFilter('auto')" class="doc-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-heading font-medium border transition">🔵 ระบบ D-MyTax ดึงอัตโนมัติ</button>
+          <button type="button" data-filter="keep" onclick="setDocFilter('keep')" class="doc-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-heading font-medium border transition">🟠 ต้องเก็บใบเสร็จ/หนังสือรับรองไว้</button>
+          <button type="button" data-filter="special" onclick="setDocFilter('special')" class="doc-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-heading font-medium border transition">🔴 ต้องขอเอกสารเฉพาะ (e-Tax / ล.ย.03)</button>
+        </div>
+
+        <div id="doc-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- Interactive Pre-Filing Document Checklist -->
+      <div class="bg-white rounded-2xl border border-mint-200 shadow-sm p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h3 class="font-heading font-bold text-lg text-mint-900">เช็กลิสต์เอกสารก่อนยื่นภาษี (บันทึกอัตโนมัติ)</h3>
+            <p class="text-xs text-slate-500">ติ๊กเช็กเอกสารที่คุณเตรียมพร้อมแล้วได้เลย</p>
+          </div>
+          <span id="checklist-progress-text" class="text-xs font-heading font-semibold text-mint-800 bg-mint-100 px-3 py-1 rounded-lg border border-mint-200">0 / 7</span>
+        </div>
+        <div class="w-full h-2.5 bg-mint-100 rounded-full overflow-hidden mb-4">
+          <div id="checklist-progress-bar" class="h-full bg-mint-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div id="checklist-items" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+      </div>
+
+    </section>
+
+    <!-- =========================================================
+         TAB 4: 4. ปฏิทิน & ยื่นภาษี
+    ========================================================== -->
+    <section id="panel-calendar" class="tab-panel space-y-6">
+
+      <!-- Dynamic Personal Filing Schedule Box -->
+      <div class="rounded-2xl bg-gradient-to-r from-mint-700 to-mint-600 text-white p-5 sm:p-6 shadow-md">
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/20 mb-2">กำหนดการเฉพาะของคุณ</span>
+        <h2 id="personal-schedule-title" class="font-heading font-bold text-lg sm:text-xl">กำหนดยื่นภาษีสำหรับรายได้ปี 2569</h2>
+        <p id="personal-schedule-desc" class="text-sm text-mint-50 mt-1.5 leading-relaxed"></p>
+      </div>
+
+      <!-- Official Portal Links -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <a href="https://efiling.rd.go.th" target="_blank" rel="noopener noreferrer"
+           class="group bg-white rounded-2xl border-2 border-mint-500 p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-2">
+          <div>
+            <span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-mint-100 text-mint-800 mb-1.5">ช่องทางหลัก ★</span>
+            <h3 class="font-heading font-bold text-sm text-slate-800 group-hover:text-mint-700">ยื่นภาษีออนไลน์ (E-Filing)</h3>
+            <p class="text-xs text-slate-500 mt-1">ยื่น ภ.ง.ด.91 / 90 ตลอด 24 ชม.</p>
+          </div>
+          <span class="text-xs font-heading font-semibold text-mint-600">efiling.rd.go.th →</span>
+        </a>
+
+        <a href="https://efiling.rd.go.th/rd-cms/" target="_blank" rel="noopener noreferrer"
+           class="group bg-white rounded-2xl border border-mint-200 hover:border-mint-400 p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-2">
+          <div>
+            <span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 mb-1.5">เช็กยอด &amp; ส่งเอกสาร</span>
+            <h3 class="font-heading font-bold text-sm text-slate-800 group-hover:text-mint-700">ระบบ D-MyTax</h3>
+            <p class="text-xs text-slate-500 mt-1">ดูข้อมูลลดหย่อนและติดตามเงินคืน</p>
+          </div>
+          <span class="text-xs font-heading font-semibold text-mint-600">เข้าสู่ระบบ D-MyTax →</span>
+        </a>
+
+        <a href="https://www.rd.go.th" target="_blank" rel="noopener noreferrer"
+           class="group bg-white rounded-2xl border border-mint-200 hover:border-mint-400 p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-2">
+          <div>
+            <span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 mb-1.5">ข้อมูลทางการ</span>
+            <h3 class="font-heading font-bold text-sm text-slate-800 group-hover:text-mint-700">เว็บไซต์กรมสรรพากร</h3>
+            <p class="text-xs text-slate-500 mt-1">ข่าวสาร มาตรการ และโหลดแบบ ล.ย.03</p>
+          </div>
+          <span class="text-xs font-heading font-semibold text-mint-600">rd.go.th →</span>
+        </a>
+
+        <a href="tel:1161"
+           class="group bg-white rounded-2xl border border-mint-200 hover:border-mint-400 p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-2">
+          <div>
+            <span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-mint-100 text-mint-800 mb-1.5">สอบถามเจ้าหน้าที่</span>
+            <h3 class="font-heading font-bold text-sm text-slate-800 group-hover:text-mint-700">สายด่วนสรรพากร 1161</h3>
+            <p class="text-xs text-slate-500 mt-1">RD Intelligence Center</p>
+          </div>
+          <span class="text-xs font-heading font-semibold text-mint-600">โทรออก 1161 →</span>
+        </a>
+      </div>
+
+      <!-- 12-Month Tax Calendar -->
+      <div class="bg-white rounded-2xl border border-mint-200 shadow-sm p-5 sm:p-6">
+        <h3 class="font-heading font-bold text-lg text-mint-900 mb-1">ปฏิทินภาษี 12 เดือน (ม.ค. – ธ.ค.)</h3>
+        <p class="text-xs sm:text-sm text-slate-500 mb-4">เช็กให้ชัดว่าเดือนไหนต้องขอเอกสาร เดือนไหนต้องยื่นภาษี และเดือนไหนควรวางแผนลดหย่อน</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="rounded-2xl border-2 border-mint-400 bg-mint-50/70 p-4">
+            <span class="px-2.5 py-1 rounded-lg bg-mint-600 text-white font-heading font-semibold text-xs">ม.ค. – ก.พ.</span>
+            <h4 class="font-heading font-bold text-sm text-mint-900 mt-2">ขอใบ 50 ทวิ &amp; เช็ก D-MyTax</h4>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">HR จะออกใบ 50 ทวิช่วงนี้ แนะนำเข้าเช็กข้อมูลใน D-MyTax และเริ่มยื่นออนไลน์ได้เลย ยิ่งยื่นไว ยิ่งได้เงินคืนเร็ว</p>
+          </div>
+          <div class="rounded-2xl border border-mint-200 bg-white p-4">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-heading font-semibold text-xs">1 ม.ค. – 31 มี.ค.</span>
+            <h4 class="font-heading font-bold text-sm text-slate-800 mt-2">ช่วงยื่นภาษีแบบกระดาษ</h4>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">ยื่นด้วยตนเองที่สำนักงานสรรพากรพื้นที่ (หมดเขต 31 มีนาคมของทุกปี)</p>
+          </div>
+          <div class="rounded-2xl border-2 border-emerald-500 bg-emerald-50/60 p-4">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-heading font-semibold text-xs">1 ม.ค. – ~8 เม.ย. ★</span>
+            <h4 class="font-heading font-bold text-sm text-emerald-900 mt-2">ช่วงยื่นออนไลน์ (E-Filing)</h4>
+            <p class="text-xs text-slate-700 mt-1 leading-relaxed">ได้ขยายเวลาเพิ่มจากแบบกระดาษ ~8 วัน สะดวกและรับเงินคืนผ่านพร้อมเพย์ได้เร็วกว่า</p>
+          </div>
+          <div class="rounded-2xl border border-mint-200 bg-white p-4">
+            <span class="px-2.5 py-1 rounded-lg bg-mint-100 text-mint-800 font-heading font-semibold text-xs">พ.ค. – มิ.ย.</span>
+            <h4 class="font-heading font-bold text-sm text-slate-800 mt-2">ติดตามเงินคืน &amp; วางแผนกลางปี</h4>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">เช็กสถานะใน D-MyTax เผื่อถูกเรียกเอกสารเพิ่ม และเริ่มทยอยออม/ลงทุนลดหย่อนรายเดือน</p>
+          </div>
+          <div class="rounded-2xl border border-amber-200 bg-amber-50/50 p-4">
+            <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-heading font-semibold text-xs">ก.ค. – 30 ก.ย. (ออนไลน์ ~8 ต.ค.)</span>
+            <h4 class="font-heading font-bold text-sm text-amber-900 mt-2">ยื่นภาษีครึ่งปี (ภ.ง.ด.94)</h4>
+            <p class="text-xs text-slate-700 mt-1 leading-relaxed">พนักงานประจำที่มีแค่เงินเดือน 40(1) ไม่ต้องยื่น ยื่นเฉพาะคนมีรายได้ 40(5)–(8) เช่น ขายของออนไลน์</p>
+          </div>
+          <div class="rounded-2xl border border-mint-200 bg-mint-50/40 p-4">
+            <span class="px-2.5 py-1 rounded-lg bg-mint-200 text-mint-900 font-heading font-semibold text-xs">ต.ค. – ธ.ค.</span>
+            <h4 class="font-heading font-bold text-sm text-mint-900 mt-2">โค้งสุดท้ายซื้อลดหย่อนภาษี</h4>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">คำนวณภาษีอีกครั้งก่อนสิ้นปี เพื่อซื้อ Thai ESG / RMF / ประกัน / บริจาค ให้ทัน 31 ธันวาคม</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6-Step Vertical Guide -->
+      <div class="bg-white rounded-2xl border border-mint-200 shadow-sm p-5 sm:p-6">
+        <h3 class="font-heading font-bold text-lg text-mint-900 mb-4">6 ขั้นตอนยื่นภาษีออนไลน์ครั้งแรกสำหรับเด็กจบใหม่</h3>
+        <ol class="relative border-l-2 border-mint-200 ml-3 space-y-5">
+          <li class="ml-6">
+            <span class="absolute -left-3.5 flex items-center justify-center w-7 h-7 bg-mint-600 text-white rounded-full font-heading font-bold text-xs ring-4 ring-white">1</span>
+            <h4 class="font-heading font-semibold text-sm text-slate-800">เตรียมใบ 50 ทวิ &amp; ผูกพร้อมเพย์ด้วยเลขบัตรประชาชน</h4>
+            <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">ขอใบ 50 ทวิจาก HR และเช็กว่าผูก PromptPay ด้วยเลขบัตรประชาชน 13 หลักแล้ว เพื่อให้ได้เงินคืนไวที่สุด</p>
+          </li>
+          <li class="ml-6">
+            <span class="absolute -left-3.5 flex items-center justify-center w-7 h-7 bg-mint-600 text-white rounded-full font-heading font-bold text-xs ring-4 ring-white">2</span>
+            <h4 class="font-heading font-semibold text-sm text-slate-800">เข้าสู่ระบบ E-Filing (efiling.rd.go.th)</h4>
+            <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">ล็อกอินด้วยเลขบัตรประชาชนหรือแอป ThaID (หากยื่นปีแรกให้กดสมัครสมาชิกก่อน)</p>
+          </li>
+          <li class="ml-6">
+            <span class="absolute -left-3.5 flex items-center justify-center w-7 h-7 bg-mint-600 text-white rounded-full font-heading font-bold text-xs ring-4 ring-white">3</span>
+            <h4 class="font-heading font-semibold text-sm text-slate-800">ดึงข้อมูลลดหย่อนอัตโนมัติจาก D-MyTax</h4>
+            <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">เลือกยื่นแบบ ภ.ง.ด.91 หรือ 90 แล้วกดดึงข้อมูลจาก D-MyTax ระบบจะดึงข้อมูลประกัน กองทุน และ e-Donation มาให้</p>
+          </li>
+          <li class="ml-6">
+            <span class="absolute -left-3.5 flex items-center justify-center w-7 h-7 bg-mint-600 text-white rounded-full font-heading font-bold text-xs ring-4 ring-white">4</span>
+            <h4 class="font-heading font-semibold text-sm text-slate-800">กรอกรายได้และภาษีหัก ณ ที่จ่ายตามใบ 50 ทวิ</h4>
+            <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">กรอกตัวเลขรายได้ ประกันสังคม PVD ภาษีหัก ณ ที่จ่าย และเลขผู้เสียภาษีบริษัทให้ตรงตามใบ 50 ทวิ</p>
+          </li>
+          <li class="ml-6">
+            <span class="absolute -left-3.5 flex items-center justify-center w-7 h-7 bg-mint-600 text-white rounded-full font-heading font-bold text-xs ring-4 ring-white">5</span>
+            <h4 class="font-heading font-semibold text-sm text-slate-800">ตรวจสอบยอดภาษีและกดยืนยันการยื่นแบบ</h4>
+            <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">เทียบยอดภาษีที่ต้องชำระเพิ่มหรือขอคืนกับตารางสรุปในแอปนี้ แล้วกดยืนยัน</p>
+          </li>
+          <li class="ml-6">
+            <span class="absolute -left-3.5 flex items-center justify-center w-7 h-7 bg-mint-600 text-white rounded-full font-heading font-bold text-xs ring-4 ring-white">6</span>
+            <h4 class="font-heading font-semibold text-sm text-slate-800">ชำระภาษี / รอรับเงินคืนเข้าพร้อมเพย์</h4>
+            <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">หากต้องจ่ายเพิ่มสแกน QR จ่ายได้ทันที (ยอด ≥ 3,000 บาท ผ่อน 3 งวดได้) หากขอคืนรอเงินเข้าพร้อมเพย์ใน 3–7 วันทำการ</p>
+          </li>
+        </ol>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="no-print bg-white border-t border-mint-200 py-5 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p><strong>FirstJob Tax</strong> — ข้อมูลทั้งหมดบันทึกไว้ในเบราว์เซอร์ของคุณเท่านั้น (พร้อมใช้งานบน GitHub Pages)</p>
+      <p>หมายเหตุ: ใช้เพื่อการประมาณการเบื้องต้น โปรดตรวจสอบเงื่อนไขล่าสุดจากกรมสรรพากร</p>
+    </div>
+  </footer>
+
+  <!-- Mobile Bottom Navigation Bar (4 Tabs) -->
+  <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-mint-200 shadow-lg">
+    <div class="grid grid-cols-4 h-16">
+      <button type="button" data-tab="calculator" onclick="switchTab('calculator')" class="mobile-tab flex flex-col items-center justify-center gap-0.5 text-[10px] font-heading font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+        <span>1. คำนวณ</span>
+      </button>
+      <button type="button" data-tab="table" onclick="switchTab('table')" class="mobile-tab flex flex-col items-center justify-center gap-0.5 text-[10px] font-heading font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+        <span>2. ตารางภาษี</span>
+      </button>
+      <button type="button" data-tab="docs" onclick="switchTab('docs')" class="mobile-tab flex flex-col items-center justify-center gap-0.5 text-[10px] font-heading font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        <span>3. เอกสาร</span>
+      </button>
+      <button type="button" data-tab="calendar" onclick="switchTab('calendar')" class="mobile-tab flex flex-col items-center justify-center gap-0.5 text-[10px] font-heading font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <span>4. ปฏิทิน</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // =========================================================
+    // CONSTANTS & DATA
+    // =========================================================
+    const STORAGE_KEY = 'firstjob_tax_state_v3';
+
+    const MONTHS_TH = [
+      { num: 1, full: 'มกราคม', short: 'ม.ค.' },
+      { num: 2, full: 'กุมภาพันธ์', short: 'ก.พ.' },
+      { num: 3, full: 'มีนาคม', short: 'มี.ค.' },
+      { num: 4, full: 'เมษายน', short: 'เม.ย.' },
+      { num: 5, full: 'พฤษภาคม', short: 'พ.ค.' },
+      { num: 6, full: 'มิถุนายน', short: 'มิ.ย.' },
+      { num: 7, full: 'กรกฎาคม', short: 'ก.ค.' },
+      { num: 8, full: 'สิงหาคม', short: 'ส.ค.' },
+      { num: 9, full: 'กันยายน', short: 'ก.ย.' },
+      { num: 10, full: 'ตุลาคม', short: 'ต.ค.' },
+      { num: 11, full: 'พฤศจิกายน', short: 'พ.ย.' },
+      { num: 12, full: 'ธันวาคม', short: 'ธ.ค.' }
+    ];
+
+    const TAX_BRACKETS = [
+      { min: 0, max: 150000, rate: 0, label: '0 - 150,000' },
+      { min: 150000, max: 300000, rate: 0.05, label: '150,001 - 300,000' },
+      { min: 300000, max: 500000, rate: 0.10, label: '300,001 - 500,000' },
+      { min: 500000, max: 750000, rate: 0.15, label: '500,001 - 750,000' },
+      { min: 750000, max: 1000000, rate: 0.20, label: '750,001 - 1,000,000' },
+      { min: 1000000, max: 2000000, rate: 0.25, label: '1,000,001 - 2,000,000' },
+      { min: 2000000, max: 5000000, rate: 0.30, label: '2,000,001 - 5,000,000' },
+      { min: 5000000, max: Infinity, rate: 0.35, label: 'มากกว่า 5,000,000' }
+    ];
+
+    const DOC_GUIDE_ITEMS = [
+      {
+        title: 'ลดหย่อนส่วนตัว 60,000 & ค่าใช้จ่ายเหมา 50%',
+        category: 'none',
+        badge: '🟢 ไม่ต้องเก็บเอกสาร',
+        badgeClass: 'bg-emerald-100 text-emerald-800',
+        needReceipt: 'ไม่ต้อง',
+        autoDMytax: 'หักอัตโนมัติ',
+        uploadWhenFiling: 'ไม่ต้องส่ง',
+        detail: 'สิทธิพื้นฐานที่ผู้มีเงินได้ทุกคนได้รับทันที ระบบ E-Filing จะคำนวณและหักให้โดยอัตโนมัติ ไม่ต้องใช้หลักฐานใดๆ'
+      },
+      {
+        title: 'รายได้เงินเดือน & ภาษีหัก ณ ที่จ่าย (ใบ 50 ทวิ)',
+        category: 'keep',
+        badge: '🟠 ต้องเก็บเอกสารไว้',
+        badgeClass: 'bg-amber-100 text-amber-800',
+        needReceipt: 'ต้องเก็บใบ 50 ทวิ',
+        autoDMytax: 'เข้าบางส่วน',
+        uploadWhenFiling: 'มักถูกเรียกเมื่อขอคืนภาษี',
+        detail: 'ขอจากฝ่าย HR ช่วง ม.ค.–ก.พ. หากคุณขอคืนภาษี สรรพากรมักจะขอให้ถ่ายรูป/อัปโหลดใบ 50 ทวิในระบบ D-MyTax'
+      },
+      {
+        title: 'ประกันสังคม (SSO)',
+        category: 'auto',
+        badge: '🔵 อยู่ในใบ 50 ทวิ',
+        badgeClass: 'bg-sky-100 text-sky-800',
+        needReceipt: 'ไม่ต้องเก็บสลิปทุกเดือน',
+        autoDMytax: 'ดึงจากใบ 50 ทวิ',
+        uploadWhenFiling: 'ใช้ใบ 50 ทวิใบเดียว',
+        detail: 'ยอดประกันสังคมทั้งปีจะถูกรวมอยู่ในใบ 50 ทวิอยู่แล้ว ไม่จำเป็นต้องเก็บสลิปเงินเดือนทุกเดือน'
+      },
+      {
+        title: 'กองทุนสำรองเลี้ยงชีพ (PVD)',
+        category: 'auto',
+        badge: '🔵 อยู่ในใบ 50 ทวิ / PDF',
+        badgeClass: 'bg-sky-100 text-sky-800',
+        needReceipt: 'เก็บใบ 50 ทวิ / PDF',
+        autoDMytax: 'เข้าบางส่วน',
+        uploadWhenFiling: 'ส่งเมื่อถูกเรียกตรวจ',
+        detail: 'ยอดสะสม PVD จะแสดงในใบ 50 ทวิ และ บลจ. จะออกหนังสือรับรองให้ดาวน์โหลด ควรเซฟไฟล์ PDF เก็บไว้'
+      },
+      {
+        title: 'ประกันชีวิต / ประกันสุขภาพ',
+        category: 'auto',
+        badge: '🔵 ดึงอัตโนมัติ (D-MyTax)',
+        badgeClass: 'bg-sky-100 text-sky-800',
+        needReceipt: 'ควรเก็บไฟล์ PDF ไว้',
+        autoDMytax: 'อัตโนมัติ (ถ้าแจ้งยินยอม)',
+        uploadWhenFiling: 'ไม่ต้องส่ง (ถ้าแจ้งยินยอมแล้ว)',
+        detail: 'ต้องกดแจ้งความยินยอมให้บริษัทประกันส่งข้อมูลให้กรมสรรพากร (ทำครั้งเดียวผ่านเว็บ/แอปบริษัทประกัน)'
+      },
+      {
+        title: 'กองทุน Thai ESG / RMF',
+        category: 'auto',
+        badge: '🔵 ดึงอัตโนมัติ (D-MyTax)',
+        badgeClass: 'bg-sky-100 text-sky-800',
+        needReceipt: 'เซฟหนังสือรับรอง PDF',
+        autoDMytax: 'อัตโนมัติ (ถ้าแจ้งยินยอม)',
+        uploadWhenFiling: 'ส่งเมื่อถูกเรียกตรวจ',
+        detail: 'แจ้งความยินยอมกับ บลจ. เพื่อส่งข้อมูลเข้า D-MyTax อัตโนมัติ และเซฟหนังสือรับรองการซื้อหน่วยลงทุน PDF เก็บไว้'
+      },
+      {
+        title: 'Easy E-Receipt (ช้อปลดหย่อนภาษี)',
+        category: 'special',
+        badge: '🔴 ต้องขอใบกำกับ e-Tax เท่านั้น!',
+        badgeClass: 'bg-rose-100 text-rose-800',
+        needReceipt: 'ต้องเป็น e-Tax Invoice',
+        autoDMytax: 'เข้า D-MyTax อัตโนมัติ',
+        uploadWhenFiling: 'ไม่ต้องส่ง (เช็กยอดใน D-MyTax)',
+        detail: 'ห้ามใช้บิลกระดาษธรรมดา ต้องแจ้งร้านค้าออก "e-Tax Invoice / e-Receipt" โดยระบุเลขบัตรประชาชนเราเท่านั้น'
+      },
+      {
+        title: 'ค่าลดหย่อนอุปการะพ่อแม่ (30,000/คน)',
+        category: 'special',
+        badge: '🔴 ต้องเตรียมแบบ ล.ย.03',
+        badgeClass: 'bg-rose-100 text-rose-800',
+        needReceipt: 'แบบ ล.ย.03 + สำเนาบัตร',
+        autoDMytax: 'ไม่มีข้อมูลอัตโนมัติ',
+        uploadWhenFiling: 'ต้องอัปโหลดเมื่อถูกเรียกตรวจ',
+        detail: 'ดาวน์โหลดแบบฟอร์ม ล.ย.03 ให้พ่อแม่เซ็นรับรองว่าอายุ 60+ ปี รายได้ไม่เกิน 30,000/ปี เก็บคู่กับสำเนาบัตรประชาชนพ่อแม่'
+      },
+      {
+        title: 'เงินบริจาคผ่าน e-Donation (สแกน QR)',
+        category: 'none',
+        badge: '🟢 ไม่ต้องเก็บใบเสร็จ!',
+        badgeClass: 'bg-emerald-100 text-emerald-800',
+        needReceipt: 'ไม่ต้องเก็บกระดาษ',
+        autoDMytax: 'วิ่งเข้า D-MyTax ทันที',
+        uploadWhenFiling: 'ไม่ต้องส่ง',
+        detail: 'สแกน QR Code e-Donation ผ่านแอปธนาคาร (เลือกเปิดเผยข้อมูลให้กรมสรรพากร) ข้อมูลจะวิ่งเข้า D-MyTax อัตโนมัติ'
+      },
+      {
+        title: 'เงินบริจาคแบบกระดาษ (ไม่ได้สแกน QR)',
+        category: 'keep',
+        badge: '🟠 ต้องเก็บใบเสร็จตัวจริง',
+        badgeClass: 'bg-amber-100 text-amber-800',
+        needReceipt: 'ต้องเก็บใบอนุโมทนาบัตร',
+        autoDMytax: 'ไม่เข้าอัตโนมัติ',
+        uploadWhenFiling: 'ต้องถ่ายส่งเมื่อถูกเรียกตรวจ',
+        detail: 'ใบเสร็จหรือใบอนุโมทนาบัตรต้องระบุชื่อ-นามสกุลของเราชัดเจน เก็บตัวจริงไว้เผื่อสรรพากรเรียกอัปโหลด'
+      },
+      {
+        title: 'ดอกเบี้ยเงินกู้ซื้อบ้าน / คอนโด',
+        category: 'auto',
+        badge: '🔵 ธนาคารส่งข้อมูลอัตโนมัติ',
+        badgeClass: 'bg-sky-100 text-sky-800',
+        needReceipt: 'เก็บหนังสือรับรอง PDF',
+        autoDMytax: 'อัตโนมัติ (ถ้าแจ้งยินยอม)',
+        uploadWhenFiling: 'ส่งเมื่อถูกเรียกตรวจ',
+        detail: 'แจ้งความยินยอมกับธนาคารผู้ให้กู้เพื่อส่งข้อมูลเข้า D-MyTax และดาวน์โหลดหนังสือรับรองดอกเบี้ยจากแอปธนาคารเก็บไว้'
+      }
+    ];
+
+    const CHECKLIST_DATA = [
+      { id: 'chk1', text: 'ขอใบ 50 ทวิ (หนังสือรับรองการหักภาษี ณ ที่จ่าย) จากฝ่าย HR' },
+      { id: 'chk2', text: 'ผูกบัญชี PromptPay กับเลขบัตรประชาชน 13 หลัก (รับเงินคืนไว)' },
+      { id: 'chk3', text: 'กดแจ้งความยินยอมส่งข้อมูลให้สรรพากร กับบริษัทประกัน / บลจ. / ธนาคาร' },
+      { id: 'chk4', text: 'เช็กยอด e-Tax Invoice / e-Donation ในระบบ D-MyTax' },
+      { id: 'chk5', text: 'เตรียมแบบฟอร์ม ล.ย.03 + สำเนาบัตรพ่อแม่ (กรณีใช้สิทธิ์ลดหย่อนพ่อแม่)' },
+      { id: 'chk6', text: 'รวมไฟล์เอกสารทั้งหมดใส่โฟลเดอร์เดียว (เก็บไว้อย่างน้อย 5 ปี)' },
+      { id: 'chk7', text: 'ยื่นแบบ ภ.ง.ด.91 / 90 ออนไลน์ภายใน 8 เมษายน' }
+    ];
+
+    const DEFAULT_STATE = {
+      activeTab: 'calculator',
+      taxYear: 2569,
+      startMonth: 1,
+      endMonth: 12,
+      salary: 15000,
+      allowance: 0,
+      bonus: 0,
+      otherIncome: 0,
+      otherIncomeType: '40(1)',
+      ssoAuto: true,
+      ssoCustom: 0,
+      withholding: 0,
+      pvd: 0,
+      parentsCount: 0,
+      lifeIns: 0,
+      healthIns: 0,
+      parentHealthIns: 0,
+      thaiEsg: 0,
+      rmf: 0,
+      homeLoan: 0,
+      eReceipt: 0,
+      donate1x: 0,
+      donate2x: 0,
+      simExtra: 10000,
+      pdfName: '',
+      docFilter: 'all',
+      checklist: {}
+    };
+
+    let state = { ...DEFAULT_STATE };
+
+    // =========================================================
+    // UTILITIES
+    // =========================================================
+    function fmt(num) {
+      return Math.round(Number(num) || 0).toLocaleString('th-TH');
+    }
+
+    function fmtOrDash(num, prefix = '') {
+      const val = Math.round(Number(num) || 0);
+      if (val <= 0) {
+        return `<span class="text-slate-300 font-normal">-</span>`;
+      }
+      return `${prefix}${val.toLocaleString('th-TH')}`;
+    }
+
+    function clamp(val, min, max) {
+      const n = Number(val);
+      if (isNaN(n) || n < min) return min;
+      if (n > max) return max;
+      return n;
+    }
+
+    function getMonthObj(num) {
+      return MONTHS_TH.find(m => m.num === Number(num)) || MONTHS_TH[0];
+    }
+
+    function getMonthsWorked() {
+      return Math.max(1, Number(state.endMonth) - Number(state.startMonth) + 1);
+    }
+
+    function getSsoCapByYear(year) {
+      return Number(year) <= 2568 ? 15000 : 17500;
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = type === 'error' ? 'bg-rose-600 text-white' : 'bg-mint-700 text-white';
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-heading font-medium ${colors} transition-all duration-300`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 2400);
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...DEFAULT_STATE, ...parsed, checklist: { ...(parsed.checklist || {}) } };
+        }
+      } catch (e) {
+        state = { ...DEFAULT_STATE };
+      }
+    }
+
+    // =========================================================
+    // TAX CALCULATION ENGINE
+    // =========================================================
+    function computeProgressiveTax(netIncome) {
+      const net = Math.max(0, netIncome);
+      let totalTax = 0;
+      let marginalRate = 0;
+      let activeTierIndex = 0;
+      const rows = [];
+
+      TAX_BRACKETS.forEach((b, idx) => {
+        const taxableInTier = Math.max(0, Math.min(net, b.max) - b.min);
+        const taxInTier = taxableInTier * b.rate;
+        totalTax += taxInTier;
+        if (net > b.min || (idx === 0 && net === 0)) {
+          activeTierIndex = idx;
+          marginalRate = b.rate;
+        }
+        rows.push({ ...b, idx, taxableInTier, taxInTier, cumulativeTax: totalTax });
+      });
+
+      return { totalTax, marginalRate, activeTierIndex, rows };
+    }
+
+    function calculateAll() {
+      const monthsWorked = getMonthsWorked();
+      const totalSalary = state.salary * monthsWorked;
+      const totalAllowance = state.allowance * monthsWorked;
+      const grossIncome = totalSalary + totalAllowance + state.bonus + state.otherIncome;
+
+      const has402 = state.otherIncome > 0 && state.otherIncomeType === '40(2)';
+      const formType = has402 ? 'ภ.ง.ด.90' : 'ภ.ง.ด.91';
+      const filingThreshold = has402 ? 60000 : 120000;
+      const mustFile = grossIncome > filingThreshold;
+
+      // 1. Standard Expense 50% max 100,000
+      const expense = Math.min(grossIncome * 0.5, 100000);
+
+      // 2. Personal Allowance
+      const personal = 60000;
+
+      // 3. SSO (auto 5% based on year cap)
+      const ssoWageCap = getSsoCapByYear(state.taxYear);
+      const ssoMonthlyMax = ssoWageCap * 0.05;
+      const ssoAnnualMax = ssoMonthlyMax * 12;
+      let sso = 0;
+      if (state.ssoAuto) {
+        sso = Math.min(state.salary, ssoWageCap) * 0.05 * monthsWorked;
+      } else {
+        sso = clamp(state.ssoCustom, 0, ssoAnnualMax);
+      }
+
+      // 4. Optional Deductions
+      const pvd = Math.min(clamp(state.pvd, 0, 500000), totalSalary * 0.15, 500000);
+      const parents = clamp(state.parentsCount, 0, 2) * 30000;
+      const lifeIns = clamp(state.lifeIns, 0, 100000);
+      const healthIns = clamp(state.healthIns, 0, 25000);
+      const selfInsTotal = Math.min(lifeIns + healthIns, 100000);
+      const parentHealthIns = clamp(state.parentHealthIns, 0, 15000);
+
+      const thaiEsg = Math.min(clamp(state.thaiEsg, 0, 300000), grossIncome * 0.30);
+      const rmf = Math.min(clamp(state.rmf, 0, 500000), grossIncome * 0.30, Math.max(0, 500000 - pvd));
+      const homeLoan = clamp(state.homeLoan, 0, 100000);
+      const eReceipt = clamp(state.eReceipt, 0, 50000);
+
+      const deductionsBeforeDonation = personal + sso + pvd + parents + selfInsTotal + parentHealthIns + thaiEsg + rmf + homeLoan + eReceipt;
+      const netBeforeDonation = Math.max(0, grossIncome - expense - deductionsBeforeDonation);
+
+      // Donations capped at 10% of remaining net
+      const rawDonate = clamp(state.donate2x, 0, 10000000) * 2 + clamp(state.donate1x, 0, 10000000);
+      const totalDonation = Math.min(rawDonate, netBeforeDonation * 0.10);
+
+      const totalDeductions = deductionsBeforeDonation + totalDonation;
+      const totalExpenseAndDeductions = expense + totalDeductions;
+      const netIncome = Math.max(0, grossIncome - totalExpenseAndDeductions);
+      const taxResult = computeProgressiveTax(netIncome);
+
+      const withholding = clamp(state.withholding, 0, 100000000);
+      const taxPayable = Math.max(0, taxResult.totalTax - withholding);
+      const taxRefund = Math.max(0, withholding - taxResult.totalTax);
+
+      // Deduction Simulator
+      const simExtra = clamp(state.simExtra, 0, 1000000);
+      const simNet = Math.max(0, netIncome - simExtra);
+      const simTax = computeProgressiveTax(simNet).totalTax;
+      const simSavings = Math.max(0, taxResult.totalTax - simTax);
+
+      return {
+        monthsWorked,
+        totalSalary,
+        totalAllowance,
+        grossIncome,
+        has402,
+        formType,
+        filingThreshold,
+        mustFile,
+        expense,
+        personal,
+        ssoWageCap,
+        ssoMonthlyMax,
+        sso,
+        pvd,
+        parents,
+        lifeIns,
+        healthIns,
+        selfInsTotal,
+        parentHealthIns,
+        thaiEsg,
+        rmf,
+        homeLoan,
+        eReceipt,
+        totalDonation,
+        totalDeductions,
+        totalExpenseAndDeductions,
+        netIncome,
+        withholding,
+        taxPayable,
+        taxRefund,
+        simExtra,
+        simSavings,
+        ...taxResult
+      };
+    }
+
+    // =========================================================
+    // UI RENDERING
+    // =========================================================
+    function populateMonthDropdowns() {
+      const opts = MONTHS_TH.map(m => `<option value="${m.num}">${m.full}</option>`).join('');
+      document.getElementById('select-start-month').innerHTML = opts;
+      document.getElementById('select-end-month').innerHTML = opts;
+    }
+
+    function setOptionalInput(id, val) {
+      document.getElementById(id).value = val > 0 ? val : '';
+    }
+
+    function syncInputsFromState() {
+      document.getElementById('select-tax-year').value = state.taxYear;
+      document.getElementById('select-start-month').value = state.startMonth;
+      document.getElementById('select-end-month').value = state.endMonth;
+
+      const currentMp = `${state.startMonth}-${state.endMonth}`;
+      document.querySelectorAll('.month-preset-btn').forEach(btn => {
+        const active = btn.dataset.mp === currentMp;
+        btn.className = `month-preset-btn px-3 py-1.5 rounded-xl text-xs font-medium border transition ${
+          active ? 'bg-mint-600 text-white border-mint-600 shadow-sm' : 'bg-white text-slate-700 border-mint-200 hover:bg-mint-50'
+        }`;
+      });
+
+      document.getElementById('input-salary').value = state.salary;
+      document.getElementById('slider-salary').value = Math.min(Math.max(state.salary, 15000), 100000);
+      setOptionalInput('input-allowance', state.allowance);
+      setOptionalInput('input-bonus', state.bonus);
+      setOptionalInput('input-other-income', state.otherIncome);
+
+      const is401 = state.otherIncomeType === '40(1)';
+      document.getElementById('other-type-401').className = `px-3 py-1.5 rounded-md font-heading font-medium transition ${is401 ? 'bg-mint-600 text-white' : 'text-slate-600 hover:text-mint-700'}`;
+      document.getElementById('other-type-402').className = `px-3 py-1.5 rounded-md font-heading font-medium transition ${!is401 ? 'bg-mint-600 text-white' : 'text-slate-600 hover:text-mint-700'}`;
+
+      document.getElementById('toggle-sso-auto').checked = state.ssoAuto;
+      const ssoInput = document.getElementById('input-sso');
+      ssoInput.disabled = state.ssoAuto;
+      if (!state.ssoAuto) {
+        ssoInput.value = state.ssoCustom > 0 ? state.ssoCustom : '';
+      }
+
+      setOptionalInput('input-withholding', state.withholding);
+      setOptionalInput('input-pvd', state.pvd);
+      setOptionalInput('input-life-ins', state.lifeIns);
+      setOptionalInput('input-health-ins', state.healthIns);
+      setOptionalInput('input-parent-health-ins', state.parentHealthIns);
+      setOptionalInput('input-thaiesg', state.thaiEsg);
+      setOptionalInput('input-rmf', state.rmf);
+      setOptionalInput('input-homeloan', state.homeLoan);
+      setOptionalInput('input-ereceipt', state.eReceipt);
+      setOptionalInput('input-donate-1x', state.donate1x);
+      setOptionalInput('input-donate-2x', state.donate2x);
+      document.getElementById('input-sim-extra').value = state.simExtra > 0 ? state.simExtra : '';
+      document.getElementById('input-pdf-name').value = state.pdfName || '';
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        const active = Number(btn.dataset.salary) === Number(state.salary);
+        btn.className = `preset-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border transition ${
+          active ? 'bg-mint-600 text-white border-mint-600 shadow-sm' : 'bg-white text-slate-700 border-mint-200 hover:bg-mint-50'
+        }`;
+      });
+
+      document.querySelectorAll('.parent-btn').forEach(btn => {
+        const active = Number(btn.dataset.parents) === Number(state.parentsCount);
+        btn.className = `parent-btn py-2 rounded-xl border text-xs font-semibold transition ${
+          active ? 'bg-mint-600 text-white border-mint-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-mint-50'
+        }`;
+      });
+    }
+
+    function renderAll() {
+      const res = calculateAll();
+      const startM = getMonthObj(state.startMonth);
+      const endM = getMonthObj(state.endMonth);
+      const filingYear = Number(state.taxYear) + 1;
+      const periodLabel = `${startM.short} – ${endM.short} ${state.taxYear}`;
+      const filingWindow = `ม.ค. – 8 เม.ย. ${filingYear}`;
+
+      // Step 1 & 3 & 4 Dynamic Badges
+      document.getElementById('work-months-pill').textContent = `รวม ${res.monthsWorked} เดือน (${startM.short}–${endM.short})`;
+      document.getElementById('sso-cap-hint').textContent = `คำนวณอัตโนมัติ 5% (ปี ${state.taxYear} เพดาน ${fmt(res.ssoWageCap)} = สูงสุด ${fmt(res.ssoMonthlyMax)} บ./เดือน)`;
+      if (state.ssoAuto) {
+        document.getElementById('input-sso').value = Math.round(res.sso);
+      }
+      document.getElementById('badge-auto-expense').textContent = `${fmt(res.expense)} ฿`;
+
+      // Right Sticky Summary Card
+      document.getElementById('card-form-badge').textContent = res.formType;
+      const boxFiling = document.getElementById('status-box-filing');
+      const boxTax = document.getElementById('status-box-tax');
+
+      if (res.mustFile) {
+        const isZeroTax = res.totalTax === 0;
+        boxFiling.className = `rounded-xl p-4 border ${isZeroTax ? 'bg-amber-50 border-amber-300' : 'bg-mint-50 border-mint-300'}`;
+        boxFiling.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-heading font-semibold ${isZeroTax ? 'text-amber-700' : 'text-mint-700'}">1. ต้องยื่นภาษีไหม?</span>
+            <span class="text-[11px] font-heading font-semibold px-2 py-0.5 rounded-md ${isZeroTax ? 'bg-amber-200/70 text-amber-900' : 'bg-mint-200/70 text-mint-900'}">${res.formType}</span>
+          </div>
+          <p class="font-heading font-bold text-base ${isZeroTax ? 'text-amber-900' : 'text-mint-900'} mt-1">📌 ต้องยื่นแบบ ${res.formType} ตามกฎหมาย</p>
+          <p class="text-xs ${isZeroTax ? 'text-amber-800' : 'text-mint-800'} mt-1 leading-relaxed">
+            รายได้รวม <strong>${fmt(res.grossIncome)} ฿</strong> เกินเกณฑ์ ${fmt(res.filingThreshold)} ฿/ปี ${isZeroTax ? '<strong>(แม้เสียภาษี 0 บาท ก็ต้องยื่น)</strong>' : ''}
+          </p>
+          <p class="text-xs font-heading font-semibold ${isZeroTax ? 'text-amber-900' : 'text-mint-900'} mt-2">🗓️ ยื่นออนไลน์ช่วง: ${filingWindow}</p>
+        `;
+      } else if (res.withholding > 0) {
+        boxFiling.className = 'rounded-xl p-4 border bg-emerald-50 border-emerald-300';
+        boxFiling.innerHTML = `
+          <span class="text-xs font-heading font-semibold text-emerald-700">1. ต้องยื่นภาษีไหม?</span>
+          <p class="font-heading font-bold text-base text-emerald-900 mt-1">💡 แนะนำให้ยื่นเพื่อขอเงินคืน</p>
+          <p class="text-xs text-emerald-800 mt-1 leading-relaxed">
+            รายได้รวม <strong>${fmt(res.grossIncome)} ฿</strong> ยังไม่ถึงเกณฑ์บังคับยื่น (${fmt(res.filingThreshold)} ฿) แต่คุณถูกหัก ณ ที่จ่ายไว้ ${fmt(res.withholding)} ฿
+          </p>
+          <p class="text-xs font-heading font-semibold text-emerald-900 mt-2">🗓️ ยื่นขอคืนช่วง: ${filingWindow}</p>
+        `;
+      } else {
+        boxFiling.className = 'rounded-xl p-4 border bg-emerald-50 border-emerald-200';
+        boxFiling.innerHTML = `
+          <span class="text-xs font-heading font-semibold text-emerald-700">1. ต้องยื่นภาษีไหม?</span>
+          <p class="font-heading font-bold text-base text-emerald-900 mt-1">✅ ยังไม่ต้องยื่นภาษี</p>
+          <p class="text-xs text-emerald-800 mt-1 leading-relaxed">
+            รายได้รวมช่วง ${periodLabel} = <strong>${fmt(res.grossIncome)} ฿</strong> ไม่เกินเกณฑ์ ${fmt(res.filingThreshold)} ฿/ปี และไม่ได้ถูกหัก ณ ที่จ่ายไว้
+          </p>
+        `;
+      }
+
+      if (res.taxRefund > 0) {
+        boxTax.className = 'rounded-xl p-4 border bg-emerald-50 border-emerald-300';
+        boxTax.innerHTML = `
+          <span class="text-xs font-heading font-semibold text-emerald-700">2. ผลลัพธ์ภาษี</span>
+          <p class="font-heading font-bold text-2xl text-emerald-700 mt-1">ได้เงินภาษีคืน ${fmt(res.taxRefund)} ฿ 🎉</p>
+          <p class="text-xs text-emerald-800 mt-1">ภาษีคำนวณ ${fmt(res.totalTax)} ฿ (หัก ณ ที่จ่ายแล้ว ${fmt(res.withholding)} ฿) • ฐานภาษี ${(res.marginalRate * 100).toFixed(0)}%</p>
+        `;
+      } else if (res.taxPayable > 0) {
+        boxTax.className = 'rounded-xl p-4 border bg-rose-50 border-rose-200';
+        boxTax.innerHTML = `
+          <span class="text-xs font-heading font-semibold text-rose-700">2. ผลลัพธ์ภาษี</span>
+          <p class="font-heading font-bold text-2xl text-rose-600 mt-1">ต้องจ่ายภาษีเพิ่ม ${fmt(res.taxPayable)} ฿</p>
+          <p class="text-xs text-rose-800 mt-1">ฐานภาษีสูงสุด <strong>${(res.marginalRate * 100).toFixed(0)}%</strong> (เฉลี่ย ${fmt(res.taxPayable / 12)} ฿/เดือน)</p>
+        `;
+      } else {
+        boxTax.className = 'rounded-xl p-4 border bg-emerald-50 border-emerald-200';
+        boxTax.innerHTML = `
+          <span class="text-xs font-heading font-semibold text-emerald-700">2. ผลลัพธ์ภาษี</span>
+          <p class="font-heading font-bold text-2xl text-emerald-700 mt-1">เสียภาษี 0 บาท</p>
+          <p class="text-xs text-emerald-800 mt-1">เงินได้สุทธิไม่เกิน 150,000 บาท (ยกเว้นภาษี) • ฐานภาษี 0%</p>
+        `;
+      }
+
+      // Donut Chart
+      document.getElementById('card-gross').textContent = `${fmt(res.grossIncome)} ฿`;
+      document.getElementById('card-deductions').textContent = `-${fmt(res.totalExpenseAndDeductions)} ฿`;
+      document.getElementById('card-net').textContent = `${fmt(res.netIncome)} ฿`;
+      document.getElementById('card-tax').textContent = `${fmt(res.totalTax)} ฿`;
+      document.getElementById('donut-center-val').textContent = `${fmt(res.netIncome)} ฿`;
+
+      const C = 289.03;
+      const denom = Math.max(res.grossIncome, 1);
+      const rDed = Math.min(1, res.totalExpenseAndDeductions / denom);
+      const rTax = Math.min(1 - rDed, res.totalTax / denom);
+      const rNet = Math.max(0, 1 - rDed - rTax);
+
+      const setArc = (id, len, offset) => {
+        const el = document.getElementById(id);
+        el.setAttribute('stroke-dasharray', `${len} ${C}`);
+        el.setAttribute('stroke-dashoffset', `${-offset}`);
+      };
+      setArc('donut-deduction', rDed * C, 0);
+      setArc('donut-net', rNet * C, rDed * C);
+      setArc('donut-tax', rTax * C, (rDed + rNet) * C);
+
+      // Simulator Text
+      const simEl = document.getElementById('sim-result-text');
+      if (res.totalTax === 0) {
+        simEl.innerHTML = `ปัจจุบันคุณเสียภาษี <strong>0 บาท</strong> อยู่แล้ว จึงยังไม่จำเป็นต้องซื้อลดหย่อนเพิ่มครับ`;
+      } else {
+        simEl.innerHTML = `ถ้าลดหย่อนเพิ่ม <strong>${fmt(res.simExtra)} ฿</strong> จะช่วยประหยัดภาษีได้ <strong class="text-mint-700">${fmt(res.simSavings)} บาท</strong>`;
+      }
+
+      // Render Full Summary Table (Tab 1 Bottom)
+      renderFullSummaryTable(res, periodLabel, filingWindow);
+
+      // Render Tab 2 & Tab 4
+      renderBracketTable(res);
+      renderFreshGradReferenceTable(res.monthsWorked);
+      renderPersonalSchedule(res, periodLabel, filingYear);
+    }
+
+    function renderFullSummaryTable(res, periodLabel, filingWindow) {
+      const filingStatusText = res.mustFile
+        ? `ต้องยื่น ${res.formType}`
+        : (res.withholding > 0 ? 'แนะนำให้ยื่นเพื่อขอเงินคืน' : 'ยังไม่ถึงเกณฑ์ต้องยื่น');
+
+      const finalRowLabel = res.taxRefund > 0
+        ? 'สรุปยอดสุทธิ: ได้รับเงินภาษีคืน'
+        : 'สรุปยอดสุทธิ: ภาษีที่ต้องจ่ายเพิ่ม';
+      const finalRowNote = res.taxRefund > 0
+        ? 'ยื่นขอคืนผ่านพร้อมเพย์เลขบัตรประชาชน'
+        : (res.taxPayable > 0 ? `เฉลี่ย ${fmt(res.taxPayable / 12)} บาท/เดือน` : 'ไม่ถึงเกณฑ์เสียภาษี');
+      const finalRowAmount = res.taxRefund > 0
+        ? `<span class="text-emerald-700 font-heading font-bold text-base">+${fmt(res.taxRefund)}</span>`
+        : (res.taxPayable > 0
+            ? `<span class="text-rose-600 font-heading font-bold text-base">${fmt(res.taxPayable)}</span>`
+            : `<span class="text-slate-300 font-normal">-</span>`);
+
+      const sectionHeader = (title) => `
+        <tr class="bg-mint-50/80">
+          <td colspan="3" class="py-2.5 px-5 font-heading font-bold text-xs text-mint-800 uppercase tracking-wide">${title}</td>
+        </tr>
+      `;
+
+      const row = (name, detail, valHtml, isTotal = false) => `
+        <tr class="${isTotal ? 'bg-mint-50/40 font-semibold' : 'hover:bg-slate-50/70'}">
+          <td class="py-2.5 px-5 ${isTotal ? 'font-heading text-mint-900' : 'text-slate-700'}">${name}</td>
+          <td class="py-2.5 px-4 text-xs text-slate-500">${detail}</td>
+          <td class="py-2.5 px-5 text-right ${isTotal ? 'font-heading font-bold text-mint-800' : 'font-medium text-slate-800'}">${valHtml}</td>
+        </tr>
+      `;
+
+      document.getElementById('full-summary-tbody').innerHTML = [
+        sectionHeader('หมวดที่ 1: ข้อมูลการทำงานและการยื่นภาษี'),
+        row('ปีภาษีและช่วงเดือนที่ทำงาน', `ปีภาษี ${state.taxYear} (${periodLabel})`, `<span class="text-mint-800 font-semibold">${res.monthsWorked} เดือน</span>`),
+        row('สถานะและแบบภาษีที่ต้องยื่น', filingStatusText, `<span class="text-slate-700">${res.mustFile ? res.formType : '<span class="text-slate-300 font-normal">-</span>'}</span>`),
+        row('กำหนดช่วงเวลายื่นภาษีออนไลน์', 'ระบบ E-Filing (กรมสรรพากร)', `<span class="text-slate-700">${filingWindow}</span>`),
+
+        sectionHeader('หมวดที่ 2: รายได้ทั้งหมด'),
+        row('เงินเดือนรวมตามจำนวนเดือน', `${fmt(state.salary)} บาท × ${res.monthsWorked} เดือน`, fmtOrDash(res.totalSalary)),
+        row('ค่าเดินทาง / เบี้ยเลี้ยงเหมาจ่ายรวม', state.allowance > 0 ? `${fmt(state.allowance)} บาท × ${res.monthsWorked} เดือน` : 'ไม่มีรายการ', fmtOrDash(res.totalAllowance)),
+        row('โบนัสทั้งปี', state.bonus > 0 ? 'โบนัสประจำปี' : 'ไม่มีรายการ', fmtOrDash(state.bonus)),
+        row('รายได้เสริม / OT / ฟรีแลนซ์', state.otherIncome > 0 ? `ประเภทเงินได้ ${state.otherIncomeType}` : 'ไม่มีรายการ', fmtOrDash(state.otherIncome)),
+        row('รวมรายได้ทั้งปี', 'รายได้พึงประเมินรวมทั้งหมด', fmtOrDash(res.grossIncome), true),
+
+        sectionHeader('หมวดที่ 3: ค่าใช้จ่ายและค่าลดหย่อน'),
+        row('ค่าใช้จ่ายเหมา 50%', 'สูงสุดไม่เกิน 100,000 บาท', fmtOrDash(res.expense)),
+        row('ลดหย่อนส่วนตัว', 'สิทธิพื้นฐานอัตโนมัติทุกคน', fmtOrDash(res.personal)),
+        row('ประกันสังคม (SSO)', state.ssoAuto ? `คำนวณอัตโนมัติ 5% (${res.monthsWorked} เดือน)` : 'กรอกยอดเองตามสลิป/50 ทวิ', fmtOrDash(res.sso)),
+        row('กองทุนสำรองเลี้ยงชีพ (PVD)', res.pvd > 0 ? 'ไม่เกิน 15% ของเงินเดือน' : 'ไม่มีรายการ', fmtOrDash(res.pvd)),
+        row('ลดหย่อนบิดา-มารดา', state.parentsCount > 0 ? `${state.parentsCount} คน (คนละ 30,000 บาท)` : 'ไม่มีรายการ', fmtOrDash(res.parents)),
+        row('ประกันชีวิตทั่วไป', res.lifeIns > 0 ? 'สูงสุด 100,000 บาท' : 'ไม่มีรายการ', fmtOrDash(res.lifeIns)),
+        row('ประกันสุขภาพตนเอง', res.healthIns > 0 ? 'สูงสุด 25,000 บาท (รวมชีวิต ≤ 100k)' : 'ไม่มีรายการ', fmtOrDash(res.healthIns)),
+        row('ประกันสุขภาพพ่อแม่', res.parentHealthIns > 0 ? 'สูงสุด 15,000 บาท' : 'ไม่มีรายการ', fmtOrDash(res.parentHealthIns)),
+        row('กองทุน Thai ESG', res.thaiEsg > 0 ? 'สูงสุด 30% ไม่เกิน 300,000 บาท' : 'ไม่มีรายการ', fmtOrDash(res.thaiEsg)),
+        row('กองทุน RMF', res.rmf > 0 ? 'สูงสุด 30% รวม PVD ≤ 500,000 บาท' : 'ไม่มีรายการ', fmtOrDash(res.rmf)),
+        row('ดอกเบี้ยกู้ซื้อบ้าน/คอนโด', res.homeLoan > 0 ? 'สูงสุด 100,000 บาท' : 'ไม่มีรายการ', fmtOrDash(res.homeLoan)),
+        row('Easy E-Receipt / ช้อปลดหย่อน', res.eReceipt > 0 ? 'ตามใบกำกับภาษี e-Tax' : 'ไม่มีรายการ', fmtOrDash(res.eReceipt)),
+        row('เงินบริจาค (1 เท่า และ 2 เท่า)', res.totalDonation > 0 ? 'หักไม่เกิน 10% ของเงินได้หลังหักลดหย่อนอื่น' : 'ไม่มีรายการ', fmtOrDash(res.totalDonation)),
+        row('รวมค่าใช้จ่ายและลดหย่อนทั้งหมด', 'ยอดหักออกจากรายได้รวม', fmtOrDash(res.totalExpenseAndDeductions), true),
+
+        sectionHeader('หมวดที่ 4: สรุปการคำนวณภาษี'),
+        row('เงินได้สุทธิ (เพื่อนำไปคิดภาษี)', 'รายได้รวม - ค่าใช้จ่ายและลดหย่อนทั้งหมด', fmtOrDash(res.netIncome)),
+        row('ฐานภาษีสูงสุดของคุณ', res.marginalRate > 0 ? 'อัตราภาษีแบบขั้นบันได' : 'ยกเว้นภาษี (ไม่เกิน 150,000 บาท)', `<span class="font-semibold text-mint-800">${(res.marginalRate * 100).toFixed(0)}%</span>`),
+        row('ภาษีคำนวณได้ทั้งปี', res.totalTax > 0 ? 'คำนวณตามขั้นบันได 8 ขั้น' : 'ไม่ถึงเกณฑ์เสียภาษี', fmtOrDash(res.totalTax)),
+        row('หัก ภาษีหัก ณ ที่จ่ายที่จ่ายไปแล้ว', res.withholding > 0 ? 'ตามสลิป (ภ.ง.ด.1) / ใบ 50 ทวิ' : 'ยังไม่ได้ถูกหักภาษี', fmtOrDash(res.withholding, '-')),
+        `<tr class="bg-mint-100/70 border-t-2 border-mint-300">
+          <td class="py-3.5 px-5 font-heading font-bold text-mint-900">${finalRowLabel}</td>
+          <td class="py-3.5 px-4 text-xs font-medium text-mint-800">${finalRowNote}</td>
+          <td class="py-3.5 px-5 text-right">${finalRowAmount}</td>
+        </tr>`
+      ].join('');
+    }
+
+    function renderBracketTable(res) {
+      document.getElementById('tbl-net-income-display').textContent = `${fmt(res.netIncome)} บาท`;
+      document.getElementById('tbl-current-bracket-pill').textContent = `ฐานภาษีปัจจุบัน: ${(res.marginalRate * 100).toFixed(0)}%`;
+
+      document.getElementById('tax-bracket-tbody').innerHTML = res.rows.map(r => {
+        const isActive = r.idx === res.activeTierIndex;
+        const isPassed = r.idx < res.activeTierIndex;
+        const rowClass = isActive ? 'bg-mint-100 font-semibold text-mint-900' : isPassed ? 'bg-mint-50/50 text-slate-700' : 'text-slate-400';
+        const badge = isActive ? `<span class="ml-2 inline-flex px-2 py-0.5 rounded-full text-[10px] font-heading font-semibold bg-mint-600 text-white">ฐานของคุณ</span>` : '';
+        return `
+          <tr class="${rowClass}">
+            <td class="py-3 px-4">${r.label}${badge}</td>
+            <td class="py-3 px-3 text-center">${r.rate === 0 ? 'ยกเว้น (0%)' : `${(r.rate * 100).toFixed(0)}%`}</td>
+            <td class="py-3 px-4 text-right">${fmt(r.taxableInTier)}</td>
+            <td class="py-3 px-4 text-right">${fmt(r.taxInTier)}</td>
+            <td class="py-3 px-4 text-right">${fmt(r.cumulativeTax)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('tbl-total-net').textContent = fmt(res.netIncome);
+      document.getElementById('tbl-total-tax').textContent = fmt(res.totalTax);
+      document.getElementById('tbl-total-cum').textContent = `${fmt(res.totalTax)} ฿`;
+    }
+
+    function renderFreshGradReferenceTable(monthsWorked) {
+      const salaries = [15000, 18000, 20000, 25000, 30000, 35000, 40000, 50000, 60000];
+      const ssoWageCap = getSsoCapByYear(state.taxYear);
+      document.getElementById('ref-table-months-badge').textContent = `อ้างอิงทำงาน ${monthsWorked} เดือน (ปี ${state.taxYear})`;
+      document.getElementById('ref-col-gross').textContent = `รายได้รวม (${monthsWorked} เดือน)`;
+
+      document.getElementById('freshgrad-ref-tbody').innerHTML = salaries.map(sal => {
+        const gross = sal * monthsWorked;
+        const mustFile = gross > 120000;
+        const exp = Math.min(gross * 0.5, 100000);
+        const sso = Math.min(sal, ssoWageCap) * 0.05 * monthsWorked;
+        const net = Math.max(0, gross - exp - 60000 - sso);
+        const t = computeProgressiveTax(net);
+
+        const fileBadge = !mustFile
+          ? `<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">ไม่ต้องยื่น</span>`
+          : t.totalTax === 0
+            ? `<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-800">ต้องยื่น (เสีย 0 ฿)</span>`
+            : `<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-rose-100 text-rose-800">ต้องยื่น &amp; เสียภาษี</span>`;
+
+        return `
+          <tr class="hover:bg-mint-50/60 transition">
+            <td class="py-3 px-4 font-heading font-semibold text-slate-800">${fmt(sal)} ฿</td>
+            <td class="py-3 px-3 text-right text-slate-600">${fmt(gross)}</td>
+            <td class="py-3 px-3 text-center">${fileBadge}</td>
+            <td class="py-3 px-3 text-right font-medium text-slate-800">${fmt(net)}</td>
+            <td class="py-3 px-3 text-center text-xs font-semibold text-mint-800">${(t.marginalRate * 100).toFixed(0)}%</td>
+            <td class="py-3 px-3 text-right font-heading font-bold ${t.totalTax > 0 ? 'text-rose-600' : 'text-emerald-700'}">${fmt(t.totalTax)} ฿</td>
+            <td class="py-3 px-4 text-center">
+              <button type="button" onclick="applyRefSalary(${sal})" class="px-3 py-1.5 rounded-lg bg-mint-50 hover:bg-mint-600 hover:text-white text-mint-700 border border-mint-200 text-xs font-heading font-medium transition">
+                ใช้ค่านี้คำนวณ
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderPersonalSchedule(res, periodLabel, filingYear) {
+      document.getElementById('personal-schedule-title').textContent = `กำหนดการยื่นภาษีสำหรับรายได้ช่วง ${periodLabel}`;
+      const desc = document.getElementById('personal-schedule-desc');
+      if (res.mustFile) {
+        desc.innerHTML = `รายได้รวมของคุณคือ <strong>${fmt(res.grossIncome)} บาท</strong> (เกินเกณฑ์ ${fmt(res.filingThreshold)} บาท) → ต้องยื่นแบบ <strong>${res.formType}</strong> ในช่วง <strong>1 มกราคม – 8 เมษายน ${filingYear}</strong> (ออนไลน์ E-Filing) หรือถึง <strong>31 มีนาคม ${filingYear}</strong> (แบบกระดาษ)`;
+      } else {
+        desc.innerHTML = `รายได้รวมของคุณคือ <strong>${fmt(res.grossIncome)} บาท</strong> (ไม่เกินเกณฑ์ ${fmt(res.filingThreshold)} บาท) → <strong>กฎหมายยังไม่บังคับยื่นภาษีในปี ${filingYear}</strong> แต่หากมีภาษีหัก ณ ที่จ่ายไว้ สามารถยื่นช่วง <strong>1 มกราคม – 8 เมษายน ${filingYear}</strong> เพื่อขอคืนเงินได้`;
+      }
+    }
+
+    function renderDocGuide() {
+      const f = state.docFilter || 'all';
+      document.querySelectorAll('.doc-filter-btn').forEach(btn => {
+        const active = btn.dataset.filter === f;
+        btn.className = `doc-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-heading font-medium border transition ${
+          active ? 'bg-mint-600 text-white border-mint-600 shadow-sm' : 'bg-white text-slate-700 border-mint-200 hover:bg-mint-50'
+        }`;
+      });
+
+      const filtered = f === 'all' ? DOC_GUIDE_ITEMS : DOC_GUIDE_ITEMS.filter(item => item.category === f);
+      document.getElementById('doc-cards-grid').innerHTML = filtered.map(item => `
+        <div class="bg-white rounded-2xl border border-mint-200 p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <h4 class="font-heading font-bold text-sm sm:text-base text-mint-900">${item.title}</h4>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-heading font-semibold ${item.badgeClass}">${item.badge}</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${item.detail}</p>
+          </div>
+          <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100 text-[11px]">
+            <div class="bg-mint-50/70 rounded-lg p-2">
+              <span class="block text-slate-400">เก็บใบเสร็จ?</span>
+              <strong class="text-slate-700">${item.needReceipt}</strong>
+            </div>
+            <div class="bg-mint-50/70 rounded-lg p-2">
+              <span class="block text-slate-400">D-MyTax?</span>
+              <strong class="text-slate-700">${item.autoDMytax}</strong>
+            </div>
+            <div class="bg-mint-50/70 rounded-lg p-2">
+              <span class="block text-slate-400">ถ่ายรูปส่ง?</span>
+              <strong class="text-slate-700">${item.uploadWhenFiling}</strong>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderChecklist() {
+      let done = 0;
+      document.getElementById('checklist-items').innerHTML = CHECKLIST_DATA.map(item => {
+        const checked = Boolean(state.checklist[item.id]);
+        if (checked) done++;
+        return `
+          <label class="flex items-start gap-3 p-3 rounded-xl border ${checked ? 'bg-mint-50 border-mint-300' : 'bg-white border-slate-200 hover:border-mint-300'} cursor-pointer transition">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleChecklist('${item.id}')" class="mt-0.5 w-4 h-4 rounded accent-emerald-600" />
+            <span class="text-xs sm:text-sm ${checked ? 'line-through text-slate-400' : 'text-slate-700'}">${item.text}</span>
+          </label>
+        `;
+      }).join('');
+      document.getElementById('checklist-progress-text').textContent = `${done} / ${CHECKLIST_DATA.length}`;
+      document.getElementById('checklist-progress-bar').style.width = `${(done / CHECKLIST_DATA.length) * 100}%`;
+    }
+
+    // =========================================================
+    // ACTIONS & HANDLERS
+    // =========================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      saveState();
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById(`panel-${tabName}`);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.desktop-tab').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = `desktop-tab px-4 py-3 text-sm font-heading font-medium border-b-2 transition flex items-center gap-2 whitespace-nowrap ${
+          active ? 'border-mint-600 text-mint-700' : 'border-transparent text-slate-500 hover:text-mint-600 hover:border-mint-200'
+        }`;
+      });
+      document.querySelectorAll('.mobile-tab').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = `mobile-tab flex flex-col items-center justify-center gap-0.5 text-[10px] font-heading font-medium transition ${
+          active ? 'text-mint-600 bg-mint-50' : 'text-slate-400'
+        }`;
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function scrollToSummaryTable() {
+      document.getElementById('summary-table-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function renderHtmlToPaginatedPDF(htmlContent, filename, btnEl) {
+      if (typeof html2canvas === 'undefined' || typeof window.jspdf === 'undefined') {
+        showToast('กำลังโหลดไลบรารี PDF กรุณาลองใหม่อีกครั้ง หรือใช้ปุ่ม พิมพ์ / Save PDF', 'error');
+        return;
+      }
+
+      const originalHtml = btnEl ? btnEl.innerHTML : '';
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.innerHTML = `<svg class="w-4 h-4 animate-spin shrink-0" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg><span>กำลังสร้าง PDF...</span>`;
+      }
+
+      const container = document.createElement('div');
+      container.style.position = 'fixed';
+      container.style.left = '-10000px';
+      container.style.top = '0';
+      container.style.width = '794px';
+      container.style.backgroundColor = '#ffffff';
+      container.style.color = '#1e293b';
+      container.style.fontFamily = "'Sarabun', sans-serif";
+      container.innerHTML = htmlContent;
+      document.body.appendChild(container);
+
+      try {
+        if (document.fonts && document.fonts.ready) {
+          await document.fonts.ready;
+        }
+        await new Promise(r => setTimeout(r, 150));
+
+        const canvas = await html2canvas(container, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: '#ffffff',
+          logging: false,
+          windowWidth: 794
+        });
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+        const pageW = pdf.internal.pageSize.getWidth();
+        const pageH = pdf.internal.pageSize.getHeight();
+        const margin = 8;
+        const usableW = pageW - margin * 2;
+        const usableH = pageH - margin * 2;
+
+        const pxPerMm = canvas.width / usableW;
+        const pageHeightPx = Math.floor(usableH * pxPerMm);
+
+        let renderedY = 0;
+        let pageIndex = 0;
+
+        while (renderedY < canvas.height) {
+          const sliceHeightPx = Math.min(pageHeightPx, canvas.height - renderedY);
+          const pageCanvas = document.createElement('canvas');
+          pageCanvas.width = canvas.width;
+          pageCanvas.height = sliceHeightPx;
+
+          const ctx = pageCanvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
+          ctx.drawImage(canvas, 0, renderedY, canvas.width, sliceHeightPx, 0, 0, canvas.width, sliceHeightPx);
+
+          const imgData = pageCanvas.toDataURL('image/jpeg', 0.95);
+          const sliceHeightMm = sliceHeightPx / pxPerMm;
+
+          if (pageIndex > 0) pdf.addPage();
+          pdf.addImage(imgData, 'JPEG', margin, margin, usableW, sliceHeightMm);
+
+          renderedY += sliceHeightPx;
+          pageIndex++;
+        }
+
+        pdf.save(filename);
+        showToast(`ดาวน์โหลดไฟล์ ${filename} เรียบร้อยแล้ว`);
+      } catch (err) {
+        console.error('PDF Export Error:', err);
+        showToast('เกิดข้อผิดพลาดในการสร้าง PDF กรุณาลองใช้ปุ่ม พิมพ์ / Save PDF', 'error');
+      } finally {
+        container.remove();
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.innerHTML = originalHtml;
+        }
+      }
+    }
+
+    async function exportSummaryPDF(btnEl) {
+      const res = calculateAll();
+      const startM = getMonthObj(state.startMonth);
+      const endM = getMonthObj(state.endMonth);
+      const filingYear = Number(state.taxYear) + 1;
+      const periodLabel = `${startM.short} – ${endM.short} ${state.taxYear} (${res.monthsWorked} เดือน)`;
+      const filingWindow = `1 ม.ค. – 8 เม.ย. ${filingYear}`;
+      const todayStr = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
+      const userNameHtml = state.pdfName && state.pdfName.trim()
+        ? `<div style="margin-top:6px;font-size:13px;color:#065f46;font-weight:600;">ผู้จัดทำ / หมายเหตุ: ${escapeHtml(state.pdfName.trim())}</div>`
+        : '';
+
+      const filingBadge = res.mustFile
+        ? `ต้องยื่นแบบ ${res.formType} (${filingWindow})`
+        : (res.withholding > 0 ? `แนะนำให้ยื่นขอคืน (${filingWindow})` : 'ยังไม่ถึงเกณฑ์บังคับยื่น');
+
+      const resultText = res.taxRefund > 0
+        ? `ได้รับเงินภาษีคืน ${fmt(res.taxRefund)} บาท`
+        : (res.taxPayable > 0 ? `ต้องจ่ายภาษีเพิ่ม ${fmt(res.taxPayable)} บาท` : 'เสียภาษี 0 บาท');
+      const resultColor = res.taxRefund > 0 ? '#047857' : (res.taxPayable > 0 ? '#e11d48' : '#047857');
+
+      const summaryTableHtml = document.getElementById('full-summary-tbody').innerHTML;
+
+      // Compact active brackets
+      const activeBrackets = res.rows.filter(r => r.taxableInTier > 0 || r.idx === 0);
+      const miniBracketRows = activeBrackets.map(r => `
+        <tr style="border-bottom:1px solid #e2e8f0;">
+          <td style="padding:6px 10px;font-size:12px;color:#334155;">${r.label}</td>
+          <td style="padding:6px 10px;font-size:12px;text-align:center;color:#065f46;font-weight:600;">${r.rate === 0 ? 'ยกเว้น (0%)' : `${(r.rate * 100).toFixed(0)}%`}</td>
+          <td style="padding:6px 10px;font-size:12px;text-align:right;color:#334155;">${fmt(r.taxableInTier)}</td>
+          <td style="padding:6px 10px;font-size:12px;text-align:right;font-weight:600;color:#0f172a;">${fmt(r.taxInTier)}</td>
+        </tr>
+      `).join('');
+
+      const html = `
+        <div style="padding:24px 28px;background:#ffffff;font-family:'Sarabun',sans-serif;">
+          <!-- Header -->
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #10b981;padding-bottom:14px;margin-bottom:16px;">
+            <div>
+              <div style="font-family:'Prompt',sans-serif;font-size:22px;font-weight:700;color:#064e3b;">FirstJob Tax</div>
+              <div style="font-size:13px;color:#475569;margin-top:2px;">เอกสารสรุปการคำนวณภาษีเงินได้บุคคลธรรมดา</div>
+              ${userNameHtml}
+            </div>
+            <div style="text-align:right;font-size:12px;color:#475569;">
+              <div style="font-family:'Prompt',sans-serif;font-weight:700;font-size:14px;color:#059669;">ปีภาษี ${state.taxYear}</div>
+              <div style="margin-top:2px;">ช่วงทำงาน: ${periodLabel}</div>
+              <div style="margin-top:2px;">วันที่สร้างเอกสาร: ${todayStr}</div>
+            </div>
+          </div>
+
+          <!-- Highlight Summary Boxes -->
+          <div style="display:flex;gap:12px;margin-bottom:16px;">
+            <div style="flex:1;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;padding:12px 14px;">
+              <div style="font-size:11px;color:#047857;font-weight:600;">สถานะการยื่นภาษี</div>
+              <div style="font-family:'Prompt',sans-serif;font-size:14px;font-weight:700;color:#064e3b;margin-top:4px;">${filingBadge}</div>
+            </div>
+            <div style="flex:1;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;">
+              <div style="font-size:11px;color:#475569;font-weight:600;">สรุปยอดภาษีสุทธิ (ฐานสูงสุด ${(res.marginalRate * 100).toFixed(0)}%)</div>
+              <div style="font-family:'Prompt',sans-serif;font-size:16px;font-weight:700;color:${resultColor};margin-top:4px;">${resultText}</div>
+            </div>
+          </div>
+
+          <!-- Main 4-Section Summary Table -->
+          <table style="width:100%;border-collapse:collapse;border:1px solid #d1fae5;margin-bottom:16px;font-size:12.5px;">
+            <thead>
+              <tr style="background:#059669;color:#ffffff;font-family:'Prompt',sans-serif;font-size:12px;">
+                <th style="padding:9px 12px;text-align:left;width:42%;">หมวดหมู่ / รายการ</th>
+                <th style="padding:9px 10px;text-align:left;width:36%;">รายละเอียด / เงื่อนไข</th>
+                <th style="padding:9px 12px;text-align:right;width:22%;">จำนวนเงิน (บาท)</th>
+              </tr>
+            </thead>
+            <tbody>${summaryTableHtml}</tbody>
+          </table>
+
+          <!-- Compact Bracket Breakdown -->
+          <div style="margin-top:12px;">
+            <div style="font-family:'Prompt',sans-serif;font-size:13px;font-weight:700;color:#065f46;margin-bottom:6px;">รายละเอียดการคำนวณภาษีตามขั้นบันได (เงินได้สุทธิ ${fmt(res.netIncome)} บาท)</div>
+            <table style="width:100%;border-collapse:collapse;border:1px solid #e2e8f0;">
+              <thead>
+                <tr style="background:#ecfdf5;font-family:'Prompt',sans-serif;font-size:11.5px;color:#065f46;">
+                  <th style="padding:7px 10px;text-align:left;">ช่วงเงินได้สุทธิ (บาท)</th>
+                  <th style="padding:7px 10px;text-align:center;">อัตราภาษี</th>
+                  <th style="padding:7px 10px;text-align:right;">เงินได้ในขั้นนี้</th>
+                  <th style="padding:7px 10px;text-align:right;">ภาษีในขั้นนี้ (บาท)</th>
+                </tr>
+              </thead>
+              <tbody>${miniBracketRows}</tbody>
+            </table>
+          </div>
+
+          <!-- Footer -->
+          <div style="margin-top:18px;padding-top:10px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;font-size:11px;color:#64748b;">
+            <span>สร้างจากแอป FirstJob Tax • ใช้เพื่อการประมาณการและวางแผนภาษีเบื้องต้น</span>
+            <span>วันที่พิมพ์: ${todayStr}</span>
+          </div>
+        </div>
+      `;
+
+      await renderHtmlToPaginatedPDF(html, `FirstJobTax_Summary_${state.taxYear}.pdf`, btnEl);
+    }
+
+    async function exportBracketPDF(btnEl) {
+      const res = calculateAll();
+      const todayStr = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
+      const userNameHtml = state.pdfName && state.pdfName.trim()
+        ? `<div style="margin-top:4px;font-size:13px;color:#065f46;font-weight:600;">ผู้จัดทำ: ${escapeHtml(state.pdfName.trim())}</div>`
+        : '';
+
+      const rowsHtml = res.rows.map(r => {
+        const isActive = r.idx === res.activeTierIndex;
+        const bg = isActive ? '#d1fae5' : (r.idx % 2 === 1 ? '#f8fafc' : '#ffffff');
+        const fw = isActive ? '700' : '400';
+        const tag = isActive ? ' (ฐานของคุณ)' : '';
+        return `
+          <tr style="background:${bg};font-weight:${fw};border-bottom:1px solid #e2e8f0;font-size:12.5px;">
+            <td style="padding:9px 12px;color:#0f172a;">${r.label}${tag}</td>
+            <td style="padding:9px 10px;text-align:center;color:#065f46;">${r.rate === 0 ? 'ยกเว้น (0%)' : `${(r.rate * 100).toFixed(0)}%`}</td>
+            <td style="padding:9px 12px;text-align:right;color:#334155;">${fmt(r.taxableInTier)}</td>
+            <td style="padding:9px 12px;text-align:right;color:#0f172a;">${fmt(r.taxInTier)}</td>
+            <td style="padding:9px 12px;text-align:right;color:#047857;">${fmt(r.cumulativeTax)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const html = `
+        <div style="padding:24px 28px;background:#ffffff;font-family:'Sarabun',sans-serif;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #10b981;padding-bottom:14px;margin-bottom:18px;">
+            <div>
+              <div style="font-family:'Prompt',sans-serif;font-size:22px;font-weight:700;color:#064e3b;">FirstJob Tax — ตารางขั้นบันไดภาษี 8 ขั้น</div>
+              <div style="font-size:13px;color:#475569;margin-top:2px;">ปีภาษี ${state.taxYear} • เงินได้สุทธิของคุณ: <strong>${fmt(res.netIncome)} บาท</strong> • ฐานภาษีสูงสุด: <strong>${(res.marginalRate * 100).toFixed(0)}%</strong></div>
+              ${userNameHtml}
+            </div>
+            <div style="text-align:right;font-size:12px;color:#475569;">วันที่สร้าง: ${todayStr}</div>
+          </div>
+
+          <table style="width:100%;border-collapse:collapse;border:1px solid #d1fae5;">
+            <thead>
+              <tr style="background:#059669;color:#ffffff;font-family:'Prompt',sans-serif;font-size:12px;">
+                <th style="padding:10px 12px;text-align:left;">ช่วงเงินได้สุทธิ (บาท/ปี)</th>
+                <th style="padding:10px 10px;text-align:center;">อัตราภาษี</th>
+                <th style="padding:10px 12px;text-align:right;">เงินได้ในขั้นนี้</th>
+                <th style="padding:10px 12px;text-align:right;">ภาษีในขั้นนี้</th>
+                <th style="padding:10px 12px;text-align:right;">ภาษีสะสม</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+            <tfoot>
+              <tr style="background:#065f46;color:#ffffff;font-family:'Prompt',sans-serif;font-weight:700;font-size:13px;">
+                <td colspan="2" style="padding:11px 12px;">รวมภาษีที่ต้องชำระทั้งปี</td>
+                <td style="padding:11px 12px;text-align:right;">${fmt(res.netIncome)}</td>
+                <td style="padding:11px 12px;text-align:right;">${fmt(res.totalTax)}</td>
+                <td style="padding:11px 12px;text-align:right;">${fmt(res.totalTax)} ฿</td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <div style="margin-top:18px;padding-top:10px;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b;">
+            สร้างจากแอป FirstJob Tax • อัตราภาษีเงินได้บุคคลธรรมดาตามประมวลรัษฎากร
+          </div>
+        </div>
+      `;
+
+      await renderHtmlToPaginatedPDF(html, `FirstJobTax_Brackets_${state.taxYear}.pdf`, btnEl);
+    }
+
+    function copySummaryText() {
+      const res = calculateAll();
+      const startM = getMonthObj(state.startMonth);
+      const endM = getMonthObj(state.endMonth);
+      const filingYear = Number(state.taxYear) + 1;
+      const dash = (n) => (Math.round(n) > 0 ? `${fmt(n)} บาท` : '-');
+
+      const lines = [
+        `📋 สรุปการคำนวณภาษี (FirstJob Tax)`,
+        `ปีภาษี: ${state.taxYear} (${startM.short} – ${endM.short} / รวม ${res.monthsWorked} เดือน)`,
+        `สถานะการยื่น: ${res.mustFile ? `ต้องยื่น ${res.formType}` : 'ยังไม่ถึงเกณฑ์ต้องยื่น'} (ยื่นออนไลน์ ม.ค. – 8 เม.ย. ${filingYear})`,
+        `-------------------------`,
+        `เงินเดือนรวม: ${dash(res.totalSalary)}`,
+        `ค่าเดินทาง/เบี้ยเลี้ยงเหมาจ่าย: ${dash(res.totalAllowance)}`,
+        `โบนัสทั้งปี: ${dash(state.bonus)}`,
+        `รายได้เสริม/OT: ${dash(state.otherIncome)}`,
+        `รวมรายได้ทั้งปี: ${dash(res.grossIncome)}`,
+        `-------------------------`,
+        `รวมค่าใช้จ่ายและลดหย่อน: ${dash(res.totalExpenseAndDeductions)}`,
+        `เงินได้สุทธิ: ${dash(res.netIncome)}`,
+        `ฐานภาษีสูงสุด: ${(res.marginalRate * 100).toFixed(0)}%`,
+        `ภาษีคำนวณได้ทั้งปี: ${dash(res.totalTax)}`,
+        `หัก ภาษีหัก ณ ที่จ่ายแล้ว: ${dash(res.withholding)}`,
+        res.taxRefund > 0
+          ? `✅ สรุป: ได้รับเงินภาษีคืน ${fmt(res.taxRefund)} บาท`
+          : (res.taxPayable > 0 ? `📌 สรุป: ต้องจ่ายภาษีเพิ่ม ${fmt(res.taxPayable)} บาท` : `✅ สรุป: เสียภาษี 0 บาท`)
+      ].join('\n');
+
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = lines;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('คัดลอกสรุปข้อความเรียบร้อยแล้ว');
+      } catch (e) {
+        showToast('ไม่สามารถคัดลอกได้', 'error');
+      }
+    }
+
+    function setMonthPreset(start, end) {
+      state.startMonth = start;
+      state.endMonth = end;
+      syncInputsFromState();
+      renderAll();
+      saveState();
+    }
+
+    function setSalaryPreset(val) {
+      state.salary = val;
+      syncInputsFromState();
+      renderAll();
+      saveState();
+    }
+
+    function setOtherIncomeType(type) {
+      state.otherIncomeType = type;
+      syncInputsFromState();
+      renderAll();
+      saveState();
+    }
+
+    function applyRefSalary(val) {
+      state.salary = val;
+      syncInputsFromState();
+      renderAll();
+      saveState();
+      switchTab('calculator');
+      showToast(`ดึงเงินเดือน ${fmt(val)} บาท ไปคำนวณแล้ว`);
+    }
+
+    function setParentsCount(count) {
+      state.parentsCount = count;
+      syncInputsFromState();
+      renderAll();
+      saveState();
+    }
+
+    function setDocFilter(filter) {
+      state.docFilter = filter;
+      renderDocGuide();
+      saveState();
+    }
+
+    function toggleChecklist(id) {
+      state.checklist[id] = !state.checklist[id];
+      renderChecklist();
+      saveState();
+    }
+
+    function resetToDefaults() {
+      state = { ...DEFAULT_STATE, checklist: {} };
+      saveState();
+      syncInputsFromState();
+      renderAll();
+      renderDocGuide();
+      renderChecklist();
+      showToast('รีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้นแล้ว');
+    }
+
+    function bindEvents() {
+      document.getElementById('select-tax-year').addEventListener('change', (e) => {
+        state.taxYear = Number(e.target.value);
+        renderAll();
+        saveState();
+      });
+
+      document.getElementById('select-start-month').addEventListener('change', (e) => {
+        state.startMonth = Number(e.target.value);
+        if (state.endMonth < state.startMonth) state.endMonth = state.startMonth;
+        syncInputsFromState();
+        renderAll();
+        saveState();
+      });
+
+      document.getElementById('select-end-month').addEventListener('change', (e) => {
+        state.endMonth = Number(e.target.value);
+        if (state.endMonth < state.startMonth) state.startMonth = state.endMonth;
+        syncInputsFromState();
+        renderAll();
+        saveState();
+      });
+
+      document.getElementById('toggle-sso-auto').addEventListener('change', (e) => {
+        state.ssoAuto = e.target.checked;
+        if (!state.ssoAuto && state.ssoCustom === 0) {
+          const res = calculateAll();
+          state.ssoCustom = Math.round(res.sso);
+        }
+        syncInputsFromState();
+        renderAll();
+        saveState();
+      });
+
+      const bindNum = (id, key, min = 0, max = 100000000) => {
+        document.getElementById(id).addEventListener('input', (e) => {
+          state[key] = e.target.value === '' ? 0 : clamp(e.target.value, min, max);
+          if (key === 'salary') {
+            document.getElementById('slider-salary').value = Math.min(Math.max(state.salary, 15000), 100000);
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+              const active = Number(btn.dataset.salary) === Number(state.salary);
+              btn.className = `preset-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border transition ${
+                active ? 'bg-mint-600 text-white border-mint-600 shadow-sm' : 'bg-white text-slate-700 border-mint-200 hover:bg-mint-50'
+              }`;
+            });
+          }
+          renderAll();
+          saveState();
+        });
+      };
+
+      bindNum('input-salary', 'salary', 0, 5000000);
+      bindNum('input-allowance', 'allowance', 0, 1000000);
+      bindNum('input-bonus', 'bonus');
+      bindNum('input-other-income', 'otherIncome');
+      bindNum('input-sso', 'ssoCustom', 0, 10500);
+      bindNum('input-withholding', 'withholding');
+      bindNum('input-pvd', 'pvd', 0, 500000);
+      bindNum('input-life-ins', 'lifeIns', 0, 100000);
+      bindNum('input-health-ins', 'healthIns', 0, 25000);
+      bindNum('input-parent-health-ins', 'parentHealthIns', 0, 15000);
+      bindNum('input-thaiesg', 'thaiEsg', 0, 300000);
+      bindNum('input-rmf', 'rmf', 0, 500000);
+      bindNum('input-homeloan', 'homeLoan', 0, 100000);
+      bindNum('input-ereceipt', 'eReceipt', 0, 50000);
+      bindNum('input-donate-1x', 'donate1x');
+      bindNum('input-donate-2x', 'donate2x');
+      bindNum('input-sim-extra', 'simExtra', 0, 1000000);
+
+      document.getElementById('input-pdf-name').addEventListener('input', (e) => {
+        state.pdfName = e.target.value;
+        saveState();
+      });
+
+      document.getElementById('slider-salary').addEventListener('input', (e) => {
+        state.salary = Number(e.target.value);
+        syncInputsFromState();
+        renderAll();
+        saveState();
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      populateMonthDropdowns();
+      loadState();
+      bindEvents();
+      syncInputsFromState();
+      renderDocGuide();
+      renderChecklist();
+      renderAll();
+      switchTab(state.activeTab || 'calculator');
+    });
+  </script>
+</body>
+</html>
