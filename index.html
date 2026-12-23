@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <meta name="app-version" content="2.7.0" />
+  <meta name="app-version" content="2.7.2" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="FirstJob Tax" />
@@ -154,7 +154,12 @@
 
         const manifestLink = document.createElement('link');
         manifestLink.rel = 'manifest';
-        manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
+        try {
+          const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+          manifestLink.href = URL.createObjectURL(manifestBlob);
+        } catch (blobErr) {
+          manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
+        }
         document.head.appendChild(manifestLink);
       } catch (e) {
         // Fallback silently to SVG icon
@@ -321,27 +326,18 @@
           <button type="button" id="btn-version-check" onclick="AutoUpdater.check(true)" title="กดเพื่อตรวจสอบโค้ดเวอร์ชันล่าสุด"
                   class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-heading font-medium bg-mint-50 hover:bg-mint-100 text-mint-800 border border-mint-200 transition">
             <span id="version-dot" class="w-2 h-2 rounded-full bg-mint-500 shrink-0"></span>
-            <span id="version-label" class="hidden md:inline">v2.7.0 • อัปเดตอัตโนมัติ</span>
-            <span class="md:hidden">v2.7.0</span>
+            <span id="version-label" class="hidden sm:inline">v2.7.2 • อัปเดตอัตโนมัติ</span>
+            <span class="sm:hidden">v2.7.2</span>
           </button>
 
-          <!-- Home Screen Vector Icon Modal Button -->
-          <button type="button" onclick="openHomeIconModal()" title="เพิ่มไอคอนลงหน้าจอโฮม"
-                  class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-heading font-medium bg-white hover:bg-mint-50 text-mint-800 border border-mint-200 transition">
-            <svg class="w-4 h-4 text-mint-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          <!-- Small Reset Button -->
+          <button type="button" onclick="resetToDefaults()" title="รีเซ็ตค่าเริ่มต้นทั้งหมด"
+                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-heading font-medium bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200 hover:border-rose-200 transition">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
-            <span class="hidden sm:inline">ไอคอนหน้าจอโฮม</span>
+            <span class="hidden sm:inline">รีเซ็ต</span>
           </button>
-
-          <!-- E-Filing CTA -->
-          <a href="https://efiling.rd.go.th" target="_blank" rel="noopener noreferrer"
-             class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-mint-600 hover:bg-mint-700 active:scale-[0.98] text-white font-heading font-medium text-xs sm:text-sm shadow-md shadow-mint-600/25 transition">
-            <span>ยื่นภาษี</span>
-            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-            </svg>
-          </a>
         </div>
       </div>
 
@@ -392,6 +388,7 @@
                 <select id="select-tax-year" class="w-full rounded-xl border border-mint-300 bg-mint-50/50 px-3 py-2.5 text-sm font-medium text-mint-900 focus:outline-none focus:ring-2 focus:ring-mint-500">
                   <option value="2568">ปีภาษี 2568 (เพดาน ปกส. 750 บ./ด.)</option>
                   <option value="2569" selected>ปีภาษี 2569 (เพดาน ปกส. 875 บ./ด.)</option>
+                  <option value="2570">ปีภาษี 2570 (เพดาน ปกส. 875 บ./ด.)</option>
                 </select>
               </div>
               <div>
@@ -428,12 +425,12 @@
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
                 <label for="input-salary" class="text-sm font-semibold text-slate-700">เงินเดือนต่อเดือน (บาท)</label>
                 <div class="relative w-full sm:w-44">
-                  <input type="number" id="input-salary" min="0" step="500" value="15000"
+                  <input type="number" id="input-salary" min="0" step="500" value="25000"
                          class="w-full rounded-xl border border-mint-300 bg-white px-3.5 py-2 text-right font-heading font-bold text-mint-800 focus:outline-none focus:ring-2 focus:ring-mint-500" />
                   <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">฿</span>
                 </div>
               </div>
-              <input type="range" id="slider-salary" min="15000" max="100000" step="500" value="15000" class="w-full" />
+              <input type="range" id="slider-salary" min="15000" max="100000" step="500" value="25000" class="w-full" />
               <div class="flex justify-between text-[11px] text-slate-400 mt-1">
                 <span>15,000</span>
                 <span>35,000</span>
@@ -860,7 +857,7 @@
 
       <!-- Official Portal Links -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <a href="https://efiling.rd.go.th" target="_blank" rel="noopener noreferrer"
+        <a href="https://efiling.rd.go.th/rd-cms/" target="_blank" rel="noopener noreferrer"
            class="group bg-white rounded-2xl border-2 border-mint-500 p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-2">
           <div>
             <span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-mint-100 text-mint-800 mb-1.5">ช่องทางหลัก ★</span>
@@ -870,7 +867,17 @@
           <span class="text-xs font-heading font-semibold text-mint-600">efiling.rd.go.th →</span>
         </a>
 
-        <a href="https://efiling.rd.go.th/rd-cms/" target="_blank" rel="noopener noreferrer"
+        <a href="https://efiling.rd.go.th/rd-efiling-web/login" target="_blank" rel="noopener noreferrer"
+           class="group bg-white rounded-2xl border border-mint-200 hover:border-mint-400 p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-2">
+          <div>
+            <span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 mb-1.5">เช็กยอด &amp; ส่งเอกสาร</span>
+            <h3 class="font-heading font-bold text-sm text-slate-800 group-hover:text-mint-700">ระบบ D-MyTax</h3>
+            <p class="text-xs text-slate-500 mt-1">ดูข้อมูลลดหย่อนและติดตามเงินคืน</p>
+          </div>
+          <span class="text-xs font-heading font-semibold text-mint-600">เข้าสู่ระบบ D-MyTax →</span>
+        </a>
+
+        <a href="https://www.rd.go.th/" target="_blank" rel="noopener noreferrer"
            class="group bg-white rounded-2xl border border-mint-200 hover:border-mint-400 p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-2">
           <div>
             <span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 mb-1.5">เช็กยอด &amp; ส่งเอกสาร</span>
@@ -1005,67 +1012,6 @@
 
   </main>
 
-  <!-- Home Screen Vector Icon Modal -->
-  <div id="home-icon-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4" onclick="if(event.target === this) closeHomeIconModal()">
-    <div class="bg-white rounded-3xl border border-mint-200 shadow-2xl max-w-md w-full overflow-hidden">
-      <div class="bg-gradient-to-r from-mint-700 to-mint-600 px-5 py-4 text-white flex items-center justify-between">
-        <div>
-          <h3 class="font-heading font-bold text-base">เพิ่มไอคอนลงหน้าจอโฮม</h3>
-          <p class="text-[11px] text-mint-100">ไอคอน Pure Vector 100% ไม่ต้องอัปโหลด PNG/JPG ขึ้น GitHub</p>
-        </div>
-        <button type="button" onclick="closeHomeIconModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition" aria-label="ปิดหน้าต่าง">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <div class="p-5 space-y-4">
-        <!-- Live Previews: iOS Squircle & Android Circle -->
-        <div class="grid grid-cols-2 gap-3 bg-mint-50 rounded-2xl border border-mint-200 p-4">
-          <div class="flex flex-col items-center">
-            <img id="preview-ios-icon" alt="iOS Icon" class="w-16 h-16 rounded-[22%] shadow-md shadow-mint-700/20" />
-            <span class="mt-2 font-heading font-semibold text-xs text-slate-800">FirstJob Tax</span>
-            <span class="text-[10px] text-mint-700">iOS (มุมโค้ง)</span>
-          </div>
-          <div class="flex flex-col items-center">
-            <img id="preview-android-icon" alt="Android Icon" class="w-16 h-16 rounded-full shadow-md shadow-mint-700/20" />
-            <span class="mt-2 font-heading font-semibold text-xs text-slate-800">FirstJob Tax</span>
-            <span class="text-[10px] text-mint-700">Android (วงกลม)</span>
-          </div>
-        </div>
-
-        <!-- Step-by-step instructions -->
-        <div class="space-y-2 text-xs text-slate-700">
-          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
-            <p class="font-heading font-semibold text-slate-900 mb-1">🍎 iPhone / iPad (Safari)</p>
-            <p class="leading-relaxed">1. แตะปุ่ม <strong>แชร์ (Share)</strong> ด้านล่างของจอ<br/>2. เลือก <strong>เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)</strong> แล้วแตะ <strong>เพิ่ม</strong></p>
-          </div>
-          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
-            <p class="font-heading font-semibold text-slate-900 mb-1">🤖 Android (Chrome)</p>
-            <p class="leading-relaxed">1. แตะเมนู <strong>จุด 3 จุด (⋮)</strong> มุมขวาบน<br/>2. เลือก <strong>เพิ่มลงในหน้าจอหลัก (Add to Home screen)</strong></p>
-          </div>
-        </div>
-
-        <!-- Download SVG / PNG locally (optional) -->
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="downloadVectorIcon('svg')" class="py-2 px-3 rounded-xl bg-mint-50 hover:bg-mint-100 text-mint-800 border border-mint-200 font-heading font-semibold text-xs transition">
-            ดาวน์โหลดไฟล์ SVG
-          </button>
-          <button type="button" onclick="downloadVectorIcon('png')" class="py-2 px-3 rounded-xl bg-mint-50 hover:bg-mint-100 text-mint-800 border border-mint-200 font-heading font-semibold text-xs transition">
-            ดาวน์โหลดไฟล์ PNG (512px)
-          </button>
-        </div>
-
-        <div class="flex items-center justify-between gap-2 pt-1">
-          <button type="button" onclick="AutoUpdater.check(true)" class="flex-1 py-2.5 px-3 rounded-xl bg-white hover:bg-mint-50 text-mint-800 border border-mint-200 font-heading font-semibold text-xs transition">
-            เช็กอัปเดตโค้ดตอนนี้
-          </button>
-          <button type="button" onclick="closeHomeIconModal()" class="py-2.5 px-5 rounded-xl bg-mint-600 hover:bg-mint-700 text-white font-heading font-semibold text-xs shadow-sm transition">
-            ปิดหน้าต่าง
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- Footer -->
   <footer class="no-print bg-white border-t border-mint-200 py-5 mt-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
@@ -1100,7 +1046,7 @@
     // =========================================================
     // 1. CONSTANTS, TAX BRACKETS & STATIC DATA
     // =========================================================
-    const APP_VERSION = '2.7.0';
+    const APP_VERSION = '2.7.2';
     const STORAGE_KEY = 'firstjob_tax_state_v4';
     const RELOAD_GUARD_KEY = 'firstjob_tax_reload_ts';
 
@@ -1159,7 +1105,7 @@
       taxYear: 2569,
       startMonth: 1,
       endMonth: 12,
-      salary: 15000,
+      salary: 25000,
       allowance: 0,
       bonus: 0,
       otherIncome: 0,
@@ -1238,7 +1184,8 @@
       },
 
       async check(isManual = false) {
-        if (window.location.protocol === 'file:' || !navigator.onLine) {
+        const proto = window.location.protocol;
+        if (proto === 'file:' || proto === 'blob:' || proto === 'about:' || !navigator.onLine) {
           this.updateStatusUI(`v${APP_VERSION} • โหมดออฟไลน์`, true);
           if (isManual) showToast('โหมดออฟไลน์ / เปิดจากไฟล์ในเครื่อง');
           return;
@@ -1249,7 +1196,7 @@
         this.lastCheckAt = now;
 
         try {
-          const fetchUrl = `${window.location.pathname}?_cb=${now}&r=${Math.random()}`;
+          const fetchUrl = `${window.location.pathname}?_t=${now}&r=${Math.random()}`;
           const res = await fetch(fetchUrl, {
             cache: 'no-store',
             headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }
@@ -1279,6 +1226,7 @@
             sessionStorage.setItem(RELOAD_GUARD_KEY, String(now));
             const banner = document.getElementById('update-banner');
             if (banner) banner.classList.remove('hidden');
+            showToast('พบโค้ดเวอร์ชันใหม่บน GitHub! กำลังอัปเดตอัตโนมัติ...');
 
             await this.clearAllCaches();
             const cleanUrl = window.location.href.split('?')[0].split('#')[0];
@@ -1312,44 +1260,7 @@
     };
 
     // =========================================================
-    // 3. HOME SCREEN ICON MODAL & DOWNLOAD HELPERS
-    // =========================================================
-    function openHomeIconModal() {
-      const modal = document.getElementById('home-icon-modal');
-      if (!modal) return;
-      const src = window.__FIRSTJOB_ICONS__?.png512 || document.querySelector('link[rel="icon"]')?.href || '';
-      const iosImg = document.getElementById('preview-ios-icon');
-      const andImg = document.getElementById('preview-android-icon');
-      if (iosImg && src) iosImg.src = src;
-      if (andImg && src) andImg.src = src;
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeHomeIconModal() {
-      const modal = document.getElementById('home-icon-modal');
-      if (!modal) return;
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function downloadVectorIcon(format) {
-      const a = document.createElement('a');
-      if (format === 'png' && window.__FIRSTJOB_ICONS__?.png512) {
-        a.href = window.__FIRSTJOB_ICONS__.png512;
-        a.download = 'FirstJobTax-icon-512.png';
-      } else {
-        a.href = document.querySelector('link[rel="icon"]')?.href || '';
-        a.download = 'FirstJobTax-icon.svg';
-      }
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      showToast(`ดาวน์โหลดไอคอน ${format.toUpperCase()} เรียบร้อยแล้ว`);
-    }
-
-    // =========================================================
-    // 4. UTILITIES & STORAGE
+    // 3. UTILITIES & STORAGE
     // =========================================================
     function fmt(n) {
       return Math.round(Number(n) || 0).toLocaleString('th-TH');
@@ -1937,7 +1848,8 @@
         pdf.save(filename);
         showToast(`ดาวน์โหลดไฟล์ ${filename} เรียบร้อยแล้ว`);
       } catch (err) {
-        showToast('เกิดข้อผิดพลาดในการสร้าง PDF', 'error');
+        showToast('ไม่สามารถสร้างไฟล์ PDF ได้ กำลังเปิดหน้าพิมพ์แทน...', 'error');
+        setTimeout(() => window.print(), 400);
       } finally {
         container.remove();
         if (btnEl) {
